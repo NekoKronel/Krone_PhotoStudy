@@ -29,7 +29,29 @@ export interface Review {
   image?: string
   checks: Record<string, boolean | null>
   notes: { good: string; improve: string; next: string }
+  /** 画像分析で自動推定した項目と理由（手動で変更すると消える） */
+  auto?: Record<string, string>
+  workId?: string
 }
+
+/** 作品（ギャラリー）。画像は imageStore の参照 */
+export interface Work {
+  id: string
+  title: string
+  image: string
+  createdAt: number
+  shotAt?: string // YYYY-MM-DD
+  world?: string
+  tags: string[]
+  note: string
+  planId?: string
+  reviewId?: string
+}
+
+/** 学習履歴（Phase 5）。上限件数を超えたら古いものから捨てる */
+export type HistoryType = 'visit' | 'complete' | 'quiz' | 'game' | 'plan' | 'review' | 'work'
+export interface HistoryEvent { t: number; type: HistoryType; id: string; v?: number }
+const HISTORY_MAX = 3000
 
 export interface AppState {
   version: 1
@@ -43,6 +65,8 @@ export interface AppState {
   plans: ShootPlan[]
   challenges: Record<string, boolean>
   reviews: Review[]
+  works: Work[]
+  history: HistoryEvent[]
 }
 
 const KEY = 'vva:state:v1'
@@ -59,6 +83,8 @@ const empty = (): AppState => ({
   plans: [],
   challenges: {},
   reviews: [],
+  works: [],
+  history: [],
 })
 
 function load(): AppState {
@@ -121,20 +147,27 @@ export function useStore<T>(sel: (s: AppState) => T): T {
 }
 
 // ---- 便利関数 ----
+const withLog = (s: AppState, type: HistoryType, id: string, v?: number): HistoryEvent[] => {
+  const h = [...s.history, { t: Date.now(), type, id, ...(v !== undefined ? { v } : {}) }]
+  return h.length > HISTORY_MAX ? h.slice(h.length - HISTORY_MAX) : h
+}
+export const logEvent = (type: HistoryType, id: string, v?: number) => update((s) => ({ ...s, history: withLog(s, type, id, v) }))
+
 export const markVisited = (id: string) =>
-  update((s) => ({ ...s, visited: { ...s.visited, [id]: Date.now() } }))
+  update((s) => ({ ...s, visited: { ...s.visited, [id]: Date.now() }, history: withLog(s, 'visit', id) }))
 
 export const toggleCompleted = (id: string) =>
-  update((s) => ({ ...s, completed: { ...s.completed, [id]: !s.completed[id] } }))
+  update((s) => ({ ...s, completed: { ...s.completed, [id]: !s.completed[id] }, history: s.completed[id] ? s.history : withLog(s, 'complete', id) }))
 
 export const recordQuiz = (qid: string, correct: boolean) =>
-  update((s) => ({ ...s, quiz: { ...s.quiz, [qid]: { correct, at: Date.now() } } }))
+  update((s) => ({ ...s, quiz: { ...s.quiz, [qid]: { correct, at: Date.now() } }, history: withLog(s, 'quiz', qid, correct ? 1 : 0) }))
 
 export const recordGame = (gid: string, score: number) =>
   update((s) => {
     const prev = s.games[gid]
     return {
       ...s,
+      history: withLog(s, 'game', gid, score),
       games: {
         ...s.games,
         [gid]: {

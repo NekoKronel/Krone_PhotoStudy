@@ -7,6 +7,8 @@ import { StoredImage } from '../lib/imageStore'
 import { ImagePicker } from '../components/ImagePicker'
 import { Breadcrumbs } from '../components/ui'
 import NotFound from './NotFound'
+import { AdviceList, AnalysisPanel } from '../components/AnalysisPanel'
+import { planAdvice } from '../lib/advice'
 
 /** 撮影計画シート（仕様 8-2：計画の一覧表示とムードボード） */
 export default function PlanView() {
@@ -52,6 +54,11 @@ export default function PlanView() {
         <div className="card spec wide"><h3>ポーズ</h3><p>{f('pose') || '—'}</p></div>
       </section>
 
+      <section className="card no-print">
+        <h2>撮影前チェック（アドバイス）</h2>
+        <AdviceList items={planAdvice(plan)} />
+      </section>
+
       {plan.techniques.length > 0 && (
         <section>
           <h2>使用する技法（撮影時のチェックポイント）</h2>
@@ -71,6 +78,7 @@ export default function PlanView() {
             <figure className="mb-item"><StoredImage refId={plan.resultImage} alt="完成写真" /><figcaption>完成写真</figcaption></figure>
           </div>
         ) : <p className="muted">撮影したら、完成写真をこの計画に紐付けましょう。</p>}
+        {plan.resultImage && <div className="no-print"><h3>完成写真の分析</h3><AnalysisPanel imageRef={plan.resultImage} plan={plan} /></div>}
         <div className="no-print">
           <ImagePicker label={plan.resultImage ? '完成写真を差し替え' : '完成写真を紐付け'} onAdd={(ref) => replacePlanImage(id, 'resultImage', ref)} />
           <div className="btn-row">

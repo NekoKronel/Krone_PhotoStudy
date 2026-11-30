@@ -7,6 +7,7 @@ import { StoredImage } from '../lib/imageStore'
 import { ImagePicker } from '../components/ImagePicker'
 import { Breadcrumbs, ProgressBar } from '../components/ui'
 import { reviewScore } from './Reviews'
+import { AnalysisPanel } from '../components/AnalysisPanel'
 import NotFound from './NotFound'
 
 export default function ReviewEdit() {
@@ -15,7 +16,7 @@ export default function ReviewEdit() {
   const plan = useStore((s) => s.plans.find((p) => p.id === r?.planId))
   if (!r) return <NotFound />
   const sc = reviewScore(r.checks)
-  const setCheck = (cid: string, v: boolean | null) => updateReview(id, (x) => ({ checks: { ...x.checks, [cid]: v } }))
+  const setCheck = (cid: string, v: boolean | null) => updateReview(id, (x) => { const auto = { ...(x.auto ?? {}) }; delete auto[cid]; return { checks: { ...x.checks, [cid]: v }, auto } })
   const weak = Array.from(new Set(checklist.filter((c) => r.checks[c.id] === false).map((c) => c.techniqueId)))
   const planTechs = plan?.techniques ?? []
 
@@ -28,6 +29,12 @@ export default function ReviewEdit() {
       </div>
       {plan && <p className="small">紐付いた撮影計画：<Link to={`/planner/${plan.id}`}>{plan.title}</Link>{plan.fields.theme && <> ／ テーマ「{plan.fields.theme}」</>}</p>}
 
+      {r.image && (
+        <details className="card analysis-wrap" open={!Object.keys(r.auto ?? {}).length}>
+          <summary><strong>画像分析で自動チェック（推定）</strong></summary>
+          <AnalysisPanel imageRef={r.image} plan={plan} onApply={(checks, reasons) => updateReview(id, (x) => ({ checks: { ...x.checks, ...checks }, auto: { ...(x.auto ?? {}), ...reasons } }))} />
+        </details>
+      )}
       <div className="review-layout">
         <div className="review-photo">
           {plan && (plan.sketch || plan.refImages[0]) ? (
@@ -64,7 +71,7 @@ export default function ReviewEdit() {
                 const v = r.checks[c.id] ?? null
                 return (
                   <div key={c.id} className="check-row">
-                    <span className="check-q">{c.q} <Link className="small" to={`/technique/${c.techniqueId}`} target="_blank" title="関連する技法ページ（新しいタブ）">?</Link></span>
+                    <span className="check-q">{c.q}{r.auto?.[c.id] && <span className="chip small accent" title={r.auto[c.id]}>自動</span>} <Link className="small" to={`/technique/${c.techniqueId}`} target="_blank" title="関連する技法ページ（新しいタブ）">?</Link></span>
                     <span className="seg tri" role="radiogroup" aria-label={c.q}>
                       <button type="button" role="radio" aria-checked={v === true} className={v === true ? 'active ok' : ''} onClick={() => setCheck(c.id, v === true ? null : true)}>できた</button>
                       <button type="button" role="radio" aria-checked={v === false} className={v === false ? 'active ng' : ''} onClick={() => setCheck(c.id, v === false ? null : false)}>課題</button>

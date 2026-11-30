@@ -17,6 +17,10 @@ import PlanEdit from './pages/PlanEdit'
 import PlanView from './pages/PlanView'
 import Reviews from './pages/Reviews'
 import ReviewEdit from './pages/ReviewEdit'
+import Works from './pages/Works'
+import WorkView from './pages/WorkView'
+import Analyze from './pages/Analyze'
+import Sync from './pages/Sync'
 import NotFound from './pages/NotFound'
 
 const mainNav: { to: string; label: string; end?: boolean; soon?: boolean }[] = [
@@ -27,8 +31,11 @@ const mainNav: { to: string; label: string; end?: boolean; soon?: boolean }[] = 
   { to: '/glossary', label: '用語辞典' },
   { to: '/planner', label: 'ビジュアルプランナー' },
   { to: '/review', label: '作品分析・振り返り' },
+  { to: '/works', label: '作品ギャラリー' },
+  { to: '/analyze', label: '写真分析' },
   { to: '/progress', label: '学習進捗' },
   { to: '/references', label: '参考資料' },
+  { to: '/sync', label: 'アカウント・同期' },
 ]
 
 export default function App() {
@@ -89,6 +96,10 @@ export default function App() {
             <Route path="/planner/:id/edit" element={<PlanEdit />} />
             <Route path="/review" element={<Reviews />} />
             <Route path="/review/:id" element={<ReviewEdit />} />
+            <Route path="/works" element={<Works />} />
+            <Route path="/works/:id" element={<WorkView />} />
+            <Route path="/analyze" element={<Analyze />} />
+            <Route path="/sync" element={<Sync />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <footer className="footer">

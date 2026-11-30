@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { challenges, gameById, games, recommendedPath, techniqueById, termById } from '../data'
-import { exportData, importData, resetAll, useStore } from '../lib/store'
-import { allImages, restoreImages } from '../lib/imageStore'
+import { challenges, recommendedPath, techniqueById, termById } from '../data'
+import { resetAll, useStore } from '../lib/store'
+import { buildBackup, restoreBackup } from '../lib/backup'
 import { overallProgress } from '../lib/progress'
 import { ProgressBar } from '../components/ui'
+import { LearningInsights } from '../components/LearningInsights'
 
 export default function ProgressPage() {
   const s = useStore((x) => x)
@@ -13,9 +14,7 @@ export default function ProgressPage() {
   const [msg, setMsg] = useState('')
 
   const download = async () => {
-    const data = JSON.parse(exportData())
-    data.images = await allImages() // 参考画像・スケッチ・完成写真（IndexedDB）も含める
-    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' })
+    const blob = new Blob([await buildBackup(true)], { type: 'application/json' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `vva-progress-${new Date().toISOString().slice(0, 10)}.json`
@@ -46,19 +45,7 @@ export default function ProgressPage() {
         </section>
       </div>
 
-      <section className="card">
-        <h2>ミニゲームの成績</h2>
-        <table className="topic-table">
-          <thead><tr><th>ゲーム</th><th>最高点</th><th>前回</th><th>挑戦回数</th></tr></thead>
-          <tbody>
-            {games.filter((g) => g.implemented).map((g) => {
-              const r = s.games[g.id]
-              return <tr key={g.id}><td><Link to={`/games/${g.id}`}>{g.title}</Link></td><td>{r ? r.best : '—'}</td><td>{r ? r.last : '—'}</td><td>{r?.plays ?? 0}</td></tr>
-            })}
-          </tbody>
-        </table>
-        {Object.keys(s.games).filter((id) => !gameById[id]?.implemented).length > 0 && <p className="muted small">※未実装ゲームの記録は表示していません。</p>}
-      </section>
+      <LearningInsights s={s} />
 
       <div className="grid-2">
         <section className="card">
@@ -76,13 +63,14 @@ export default function ProgressPage() {
 
       <section className="card">
         <h2>データのバックアップ</h2>
+        <p className="muted small">画像を含むすべてのデータを1つのファイルに保存・復元できます。別の端末と同期するには <Link to="/sync">アカウント・クラウド同期</Link> も使えます。</p>
         <div className="btn-row">
           <button type="button" className="btn ghost" onClick={download}>進捗をファイルに保存</button>
           <button type="button" className="btn ghost" onClick={() => fileRef.current?.click()}>ファイルから復元</button>
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={async (e) => {
             const f = e.target.files?.[0]
             if (!f) return
-            try { const d = JSON.parse(await f.text()); if (d.images) await restoreImages(d.images); delete d.images; importData(JSON.stringify(d)); setMsg('復元しました。') } catch (err) { setMsg(`復元できませんでした：${(err as Error).message}`) }
+            try { await restoreBackup(await f.text()); setMsg('復元しました。') } catch (err) { setMsg(`復元できませんでした：${(err as Error).message}`) }
             e.target.value = ''
           }} />
           <button type="button" className="btn danger" onClick={() => { if (confirm('すべての学習進捗・お気に入り・ゲーム記録を削除します。よろしいですか？')) { resetAll(); setMsg('リセットしました。') } }}>すべてリセット</button>

@@ -71,6 +71,8 @@ export default function Home() {
           <Link to="/games" className="shortcut"><strong>ミニゲーム・練習室</strong><span>{games.filter((g) => g.implemented).length}種類をプレイ可能</span></Link>
           <Link to="/glossary" className="shortcut"><strong>用語辞典</strong><span>専門用語を検索</span></Link>
           <Link to="/techniques" className="shortcut"><strong>技法図鑑</strong><span>技法を検索・お気に入り</span></Link>
+          <Link to="/analyze" className="shortcut"><strong>写真分析</strong><span>撮った写真の明暗・色・構図をチェック</span></Link>
+          <Link to="/works" className="shortcut"><strong>作品ギャラリー</strong><span>{s.works.length ? `${s.works.length}件の作品` : '撮った写真を整理'}</span></Link>
           <Link to="/planner" className="shortcut"><strong>撮影計画（ビジュアルプランナー）</strong><span>{s.plans.length ? `${s.plans.length}件の計画` : 'テーマ・構図・光・色を設計'}</span></Link>
         </div>
       </section>

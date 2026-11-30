@@ -1,4 +1,4 @@
-import { getState, uid, update, type Review, type ShootPlan } from './store'
+import { getState, logEvent, uid, update, type Review, type ShootPlan, type Work } from './store'
 import { deleteImage, isIdb } from './imageStore'
 import { challenges } from '../data'
 import { palettePresets } from '../data/planner'
@@ -9,6 +9,7 @@ async function gcImages(candidates: (string | undefined)[]) {
   const used = new Set<string>()
   s.plans.forEach((p) => [...p.refImages, p.sketch, p.resultImage].forEach((r) => r && used.add(r)))
   s.reviews.forEach((r) => r.image && used.add(r.image))
+  s.works.forEach((w) => used.add(w.image))
   for (const c of candidates) if (c && isIdb(c) && !used.has(c)) await deleteImage(c)
 }
 
@@ -22,6 +23,7 @@ export function createPlan(opts: { challengeId?: string } = {}): string {
     status: 'planning', challengeId: ch?.id,
   }
   update((s) => ({ ...s, plans: [plan, ...s.plans] }))
+  logEvent('plan', plan.id)
   return plan.id
 }
 
@@ -56,10 +58,12 @@ export async function removeRefImage(id: string, ref: string) {
 }
 
 // ---- 振り返り ----
-export function createReview(planId?: string): string {
-  const plan = getState().plans.find((p) => p.id === planId)
-  const r: Review = { id: uid(), at: Date.now(), title: plan ? `${plan.title} の振り返り` : '作品の振り返り', planId: plan?.id, image: plan?.resultImage, checks: {}, notes: { good: '', improve: '', next: '' } }
-  update((s) => ({ ...s, reviews: [r, ...s.reviews], plans: s.plans.map((p) => (p.id === plan?.id ? { ...p, reviewId: r.id, status: 'reviewed' } : p)) }))
+export function createReview(planId?: string, workId?: string): string {
+  const work = getState().works.find((w) => w.id === workId)
+  const plan = getState().plans.find((p) => p.id === (planId ?? work?.planId))
+  const r: Review = { id: uid(), at: Date.now(), title: work ? `${work.title} の振り返り` : plan ? `${plan.title} の振り返り` : '作品の振り返り', planId: plan?.id, image: work?.image ?? plan?.resultImage, checks: {}, notes: { good: '', improve: '', next: '' }, workId: work?.id }
+  update((s) => ({ ...s, reviews: [r, ...s.reviews], plans: s.plans.map((p) => (p.id === plan?.id ? { ...p, reviewId: r.id, status: 'reviewed' } : p)), works: s.works.map((w) => (w.id === work?.id ? { ...w, reviewId: r.id } : w)) }))
+  logEvent('review', r.id)
   return r.id
 }
 
@@ -76,6 +80,28 @@ export async function setReviewImage(id: string, ref: string | undefined) {
 export async function deleteReview(id: string) {
   const r = getState().reviews.find((x) => x.id === id)
   if (!r) return
-  update((s) => ({ ...s, reviews: s.reviews.filter((x) => x.id !== id), plans: s.plans.map((p) => (p.reviewId === id ? { ...p, reviewId: undefined, status: p.resultImage ? 'shot' : 'planning' } : p)) }))
+  update((s) => ({ ...s, works: s.works.map((w) => (w.reviewId === id ? { ...w, reviewId: undefined } : w)), reviews: s.reviews.filter((x) => x.id !== id), plans: s.plans.map((p) => (p.reviewId === id ? { ...p, reviewId: undefined, status: p.resultImage ? 'shot' : 'planning' } : p)) }))
   await gcImages([r.image])
+}
+
+// ---- 作品（ギャラリー） ----
+export function createWork(image: string, init: Partial<Work> = {}): string {
+  const w: Work = { id: uid(), title: '無題の作品', image, createdAt: Date.now(), shotAt: new Date().toISOString().slice(0, 10), tags: [], note: '', ...init }
+  update((s) => ({ ...s, works: [w, ...s.works] }))
+  logEvent('work', w.id)
+  return w.id
+}
+export function updateWork(id: string, patch: Partial<Work>) {
+  update((s) => ({ ...s, works: s.works.map((w) => (w.id === id ? { ...w, ...patch } : w)) }))
+}
+export async function replaceWorkImage(id: string, ref: string) {
+  const old = getState().works.find((w) => w.id === id)?.image
+  updateWork(id, { image: ref })
+  if (old && old !== ref) await gcImages([old])
+}
+export async function deleteWork(id: string) {
+  const w = getState().works.find((x) => x.id === id)
+  if (!w) return
+  update((s) => ({ ...s, works: s.works.filter((x) => x.id !== id), reviews: s.reviews.map((r) => (r.workId === id ? { ...r, workId: undefined } : r)) }))
+  await gcImages([w.image])
 }
