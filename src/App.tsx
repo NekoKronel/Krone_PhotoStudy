@@ -24,6 +24,7 @@ import Works from './pages/Works'
 import WorkView from './pages/WorkView'
 import Sync from './pages/Sync'
 import NotFound from './pages/NotFound'
+import Changelog from './pages/Changelog'
 
 // 写真分解スタジオ・撮影レシピ・ギミック図鑑は、初回の読み込みを軽くするため遅延読み込みにする
 const Studio = lazy(() => import('./pages/Studio'))
@@ -107,6 +108,7 @@ export default function App() {
             <Route path="/gimmicks" element={<Gimmicks />} />
             <Route path="/gimmicks/:id" element={<GimmickView />} />
             <Route path="/sync" element={<Sync />} />
+            <Route path="/changelog" element={<Changelog />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
