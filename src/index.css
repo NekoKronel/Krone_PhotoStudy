@@ -587,3 +587,21 @@ textarea { font: inherit; color: var(--text); background: var(--surface); border
 .score-bar { position: relative; display: inline-block; width: 120px; height: 10px; background: var(--surface-2); border-radius: 999px; vertical-align: middle; }
 .score-bar span { position: absolute; inset: 0 auto 0 0; background: var(--ok); border-radius: 999px; }
 .recipe-card .chips { margin-top: auto; }
+
+/* ================================================================ ホーム：はじめての方へ */
+.about { margin: .5rem 0 1.5rem; border-top: 5px solid var(--accent); }
+.about-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.about-head h2 { margin: .1rem 0 0; }
+.about-lead { font-size: 1rem; max-width: 60em; }
+.about-for { margin-top: -.3rem; }
+.about-grid { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+@media (max-width: 1000px) { .about-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .about-grid { grid-template-columns: 1fr; } }
+.about-grid li { display: flex; flex-direction: column; gap: .3rem; background: var(--surface-2); border-radius: 10px; padding: .8rem .9rem; }
+.about-grid li > a { margin-top: auto; }
+.about-icon { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface); color: var(--accent); }
+.about-steps { list-style: none; counter-reset: st; padding: 0; margin: .5rem 0 1rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+@media (max-width: 760px) { .about-steps { grid-template-columns: 1fr; } }
+.about-steps li { counter-increment: st; display: flex; flex-direction: column; gap: .2rem; border-left: 4px solid var(--accent); padding: .2rem 0 .2rem .8rem; }
+.about-steps li strong::before { content: counter(st) ". "; color: var(--accent); }
+.about-notes { padding-left: 1.2em; margin: 0; }
