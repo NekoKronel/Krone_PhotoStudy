@@ -64,13 +64,13 @@ const tasks: Task[] = [
       ], explain: <p>雪の朝は、明るく、彩度が低く、寒色寄りの「淡い」キーが似合います。彩度を下げるほど静けさと透明感が増します。アクセントを入れるなら、マフラーの赤など小さな一点にとどめましょう。</p> } } },
 ]
 
-export default function G11ColorKey() {
-  const game = gameById.g11
+export default function G10ColorKey() {
+  const game = gameById.g10
   const [level, setLevel] = useState<Level>(1)
   const r = useRounds(tasks)
   const [k, setK] = useState<Key>({ skyH: 120, skyS: 50, light: 50, lightH: 120, shadowH: 120, accentH: 0, accent: false })
   const [script, setScript] = useState<Record<number, Key>>({})
-  const record = useGameRecord('g11')
+  const record = useGameRecord('g10')
   const tol = level === 1 ? 1.4 : level === 2 ? 1 : 0.6
   const res = r.done ? r.task.judge(k, tol) : null
   const sl = (name: keyof Key, label: string, min: number, max: number, unit: string, hue = false) => (

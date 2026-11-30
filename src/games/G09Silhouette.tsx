@@ -73,14 +73,14 @@ const sliders: [keyof Pose, string, number, number][] = [
   ['lThigh', '左脚（もも）', -60, 40], ['lShin', '左脚（すね）', -60, 60], ['rThigh', '右脚（もも）', -40, 60], ['rShin', '右脚（すね）', -60, 60],
 ]
 
-export default function G10Silhouette() {
-  const game = gameById.g10
+export default function G09Silhouette() {
+  const game = gameById.g09
   const [level, setLevel] = useState<Level>(1)
   const r = useRounds(rounds)
   const [pick, setPick] = useState<number | null>(null)
   const [p, setP] = useState<Pose>({ ...neutralPose })
   const [peek, setPeek] = useState(false)
-  const record = useGameRecord('g10')
+  const record = useGameRecord('g09')
   const tol = level === 1 ? 1.3 : level === 2 ? 1 : 0.75
   const t = r.task
   const go = (i: number) => { setPick(null); setP({ ...neutralPose }); setPeek(false); r.goto(i) }

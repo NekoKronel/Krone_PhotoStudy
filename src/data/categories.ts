@@ -44,7 +44,7 @@ export const categories: Category[] = [
       t('フォーカルポイント・コントラスト設計', 'focal-contrast'), t('ラインオブアクション', 'line-of-action'), t('視覚的リズム', undefined, 'visual-rhythm'),
       t('形状言語・大中小の形状配置', 'shape-language'), t('余白の設計', 'negative-space'), t('視線の流れ', 'leading-lines'),
     ],
-    relatedGames: ['g10', 'g12', 'g08'], referenceIds: ['clip-tips', 'proko', 'ctrlpaint'],
+    relatedGames: ['g09', 'g11', 'g08'], referenceIds: ['clip-tips', 'proko', 'ctrlpaint'],
   },
   {
     id: 'camera-lens', order: 4, title: 'カメラ・レンズ・パース', short: 'カメラ', icon: '◫',
@@ -57,7 +57,7 @@ export const categories: Category[] = [
       t('焦点距離・画角・広角・標準・望遠', 'focal-length'), t('圧縮効果・遠近感', 'compression'), t('パースペクティブ・遠近法・一点／二点／三点透視・消失点', 'perspective-drawing'),
       t('カメラアングル・ハイ／ロー／アイレベル', 'camera-angle'), t('魚眼的表現', undefined, 'fisheye'),
     ],
-    relatedGames: ['g02', 'g14'], referenceIds: ['cambridge', 'clip-tips'],
+    relatedGames: ['g02', 'g13'], referenceIds: ['cambridge', 'clip-tips'],
   },
   {
     id: 'posing', order: 5, title: 'キャラクター・ポージング', short: 'ポーズ', icon: '✦',
@@ -70,7 +70,7 @@ export const categories: Category[] = [
       t('ジェスチャードローイング・ラインオブアクション', 'line-of-action'), t('シルエット・重なり回避', 'silhouette'), t('重心設計・身体のバランス・ポーズの非対称性', 'weight-balance'),
       t('顔の向き・顔の角度・視線・表情設計', 'gaze-direction'), t('手の表情・身体のライン・衣装と髪の見せ方', 'hands-expression'),
     ],
-    relatedGames: ['g05', 'g10', 'g13'], referenceIds: ['proko', 'clip-tips'],
+    relatedGames: ['g05', 'g09', 'g12'], referenceIds: ['proko', 'clip-tips'],
   },
   {
     id: 'lighting', order: 6, title: 'ライティング・光と影', short: 'ライティング', icon: '☀',
@@ -84,7 +84,7 @@ export const categories: Category[] = [
       t('影の種類・フォームシャドウ・キャストシャドウ・AO・明暗設計・バリュー構成・グレースケール・ハーフトーン', 'value-structure'),
       t('ハイライト', undefined, 'highlight'), t('フォグ', 'atmospheric-perspective'), t('逆光表現', 'backlight'),
     ],
-    relatedGames: ['g03', 'g12'], referenceIds: ['strobist', 'cambridge', 'ctrlpaint'],
+    relatedGames: ['g03', 'g11'], referenceIds: ['strobist', 'cambridge', 'ctrlpaint'],
   },
   {
     id: 'color', order: 7, title: '色彩・カラーキー', short: '色彩', icon: '◐',
@@ -98,7 +98,7 @@ export const categories: Category[] = [
       t('ドミナントカラー・アクセントカラー・色の面積比', 'color-ratio'), t('カラーキー・カラーパレット・限定色パレット', 'color-key'),
       t('色による奥行き', 'atmospheric-perspective'), t('コントラスト', 'focal-contrast'),
     ],
-    relatedGames: ['g04', 'g11'], referenceIds: ['ctrlpaint', 'clip-tips'],
+    relatedGames: ['g04', 'g10'], referenceIds: ['ctrlpaint', 'clip-tips'],
   },
   {
     id: 'background', order: 8, title: '背景・空間デザイン', short: '背景', icon: '⛰',
@@ -112,7 +112,7 @@ export const categories: Category[] = [
       t('スケール感', 'scale'), t('ネガティブスペース', 'negative-space'), t('環境ストーリーテリング・背景の情報整理', 'environmental-storytelling'),
       t('建築物・自然物を利用した構図', 'leading-lines'), t('背景とキャラクターの色彩関係', 'color-harmony'),
     ],
-    relatedGames: ['g06', 'g14'], referenceIds: ['clip-tips'],
+    relatedGames: ['g06', 'g13'], referenceIds: ['clip-tips'],
   },
   {
     id: 'cinematic', order: 9, title: '映像・コンセプトアート的演出', short: '演出', icon: '▶',

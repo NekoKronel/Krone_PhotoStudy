@@ -7,11 +7,28 @@ export interface ShootPlan {
   title: string
   createdAt: number
   updatedAt: number
+  /** 入力項目（仕様 8-1）。キーは data/planner.ts の planFields */
   fields: Record<string, string>
   colors: { main: string; sub: string; accent: string }
-  refImages: string[] // URL
+  /** 参考画像：外部URL または "idb:<id>"（IndexedDB） */
+  refImages: string[]
   techniques: string[]
-  review?: { photoUrl: string; notes: string; checks: Record<string, boolean> }
+  sketch?: string // ラフスケッチ（idb:）
+  resultImage?: string // 完成写真（idb: または URL）
+  status: 'planning' | 'shot' | 'reviewed'
+  challengeId?: string
+  reviewId?: string
+}
+
+/** 振り返り（仕様 2-7）。checks は data/checklist.ts の項目ID → true/false/未評価(null) */
+export interface Review {
+  id: string
+  at: number
+  title: string
+  planId?: string
+  image?: string
+  checks: Record<string, boolean | null>
+  notes: { good: string; improve: string; next: string }
 }
 
 export interface AppState {
@@ -25,7 +42,7 @@ export interface AppState {
   learnedTerms: string[]
   plans: ShootPlan[]
   challenges: Record<string, boolean>
-  reviews: { id: string; at: number; title: string; checks: Record<string, boolean>; notes: string }[]
+  reviews: Review[]
 }
 
 const KEY = 'vva:state:v1'

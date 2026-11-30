@@ -34,8 +34,8 @@ function Background({ bg, fog }: { bg: Bg; fog: boolean }) {
         <rect y={HZ} width={300} height={200 - HZ} fill="#1e2238" />
         <line x1={0} y1={200} x2={150} y2={HZ} stroke="#555c80" /><line x1={300} y1={200} x2={150} y2={HZ} stroke="#555c80" />
       </>)}
-      {fog && <rect width={300} height={200} fill="url(#g14fog)" />}
-      <defs><linearGradient id="g14fog" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.45" stopColor="#fff" stopOpacity="0.15" /><stop offset="0.6" stopColor="#fff" stopOpacity="0.55" /><stop offset="1" stopColor="#fff" stopOpacity="0.2" /></linearGradient></defs>
+      {fog && <rect width={300} height={200} fill="url(#g13fog)" />}
+      <defs><linearGradient id="g13fog" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.45" stopColor="#fff" stopOpacity="0.15" /><stop offset="0.6" stopColor="#fff" stopOpacity="0.55" /><stop offset="1" stopColor="#fff" stopOpacity="0.2" /></linearGradient></defs>
     </g>
   )
 }
@@ -74,8 +74,8 @@ const tasks: Task[] = [
       ], explain: <p>霧は遠くのものほど淡くするので、奥の人物が霧に溶け込み、手前の人物との距離感が強まります。VRChatではフォグのあるワールドを選ぶことで、この効果を撮影時に得られます。</p> } } },
 ]
 
-export default function G14BackgroundDirector() {
-  const game = gameById.g14
+export default function G13BackgroundDirector() {
+  const game = gameById.g13
   const [level, setLevel] = useState<Level>(1)
   const r = useRounds(tasks)
   const [bg, setBg] = useState<Bg>('forest')
@@ -83,7 +83,7 @@ export default function G14BackgroundDirector() {
   const [a, setA] = useState<Ch>({ x: 110, y: 170, h: 60 })
   const [b, setB] = useState<Ch>({ x: 210, y: 150, h: 90 })
   const [act, setAct] = useState<'a' | 'b'>('a')
-  const record = useGameRecord('g14')
+  const record = useGameRecord('g13')
   const tol = level === 1 ? 1.5 : level === 2 ? 1 : 0.6
   const t = r.task
   const res = r.done ? t.judge(bg, a, b, fog, tol) : null

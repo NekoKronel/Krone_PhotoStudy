@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { challenges, gameById, games, recommendedPath, techniqueById, termById } from '../data'
 import { exportData, importData, resetAll, useStore } from '../lib/store'
+import { allImages, restoreImages } from '../lib/imageStore'
 import { overallProgress } from '../lib/progress'
 import { ProgressBar } from '../components/ui'
 
@@ -11,8 +12,10 @@ export default function ProgressPage() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
 
-  const download = () => {
-    const blob = new Blob([exportData()], { type: 'application/json' })
+  const download = async () => {
+    const data = JSON.parse(exportData())
+    data.images = await allImages() // 参考画像・スケッチ・完成写真（IndexedDB）も含める
+    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
     a.download = `vva-progress-${new Date().toISOString().slice(0, 10)}.json`
@@ -30,6 +33,7 @@ export default function ProgressPage() {
           <ProgressBar pct={p.pct} label={`学習済み技法 ${p.techniquesDone}/${p.techniquesTotal}`} />
           <ul className="stats">
             <li><span>クイズ正答率</span><strong>{p.quizAnswered ? `${p.quizRate}%` : '—'}</strong><small>{p.quizCorrect}/{p.quizAnswered}正解（全{p.quizTotal}問）</small></li>
+            <li><span>撮影計画／振り返り</span><strong>{s.plans.length}／{s.reviews.length}</strong><small>件</small></li>
             <li><span>撮影課題</span><strong>{challenges.filter((c) => s.challenges[c.id]).length}/{challenges.length}</strong><small>達成</small></li>
             <li><span>習得済み用語</span><strong>{p.termsLearned}</strong><small>/{p.termsTotal}</small></li>
           </ul>
@@ -78,7 +82,7 @@ export default function ProgressPage() {
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={async (e) => {
             const f = e.target.files?.[0]
             if (!f) return
-            try { importData(await f.text()); setMsg('復元しました。') } catch (err) { setMsg(`復元できませんでした：${(err as Error).message}`) }
+            try { const d = JSON.parse(await f.text()); if (d.images) await restoreImages(d.images); delete d.images; importData(JSON.stringify(d)); setMsg('復元しました。') } catch (err) { setMsg(`復元できませんでした：${(err as Error).message}`) }
             e.target.value = ''
           }} />
           <button type="button" className="btn danger" onClick={() => { if (confirm('すべての学習進捗・お気に入り・ゲーム記録を削除します。よろしいですか？')) { resetAll(); setMsg('リセットしました。') } }}>すべてリセット</button>

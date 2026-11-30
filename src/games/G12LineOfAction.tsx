@@ -45,14 +45,14 @@ const distToPoly = (p: Pt, poly: Pt[]) => Math.min(...poly.slice(1).map((b, i) =
   return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t)
 }))
 
-export default function G13LineOfAction() {
-  const game = gameById.g13
+export default function G12LineOfAction() {
+  const game = gameById.g12
   const [level, setLevel] = useState<Level>(1)
   const r = useRounds(rounds)
   const [pick, setPick] = useState<number | null>(null)
   const [h, setH] = useState<Pt[]>([[40, 20], [40, 100], [40, 185]])
   const active = useRef<number | null>(null)
-  const record = useGameRecord('g13')
+  const record = useGameRecord('g12')
   const tol = level === 1 ? 1.4 : level === 2 ? 1 : 0.7
   const t = r.task
   const go = (i: number) => { setPick(null); setH([[40, 20], [40, 100], [40, 185]]); r.goto(i) }

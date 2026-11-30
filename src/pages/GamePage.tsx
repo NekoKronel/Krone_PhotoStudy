@@ -13,11 +13,12 @@ const registry: Record<string, LazyExoticComponent<ComponentType>> = {
   g05: lazy(() => import('../games/G05Posing')),
   g06: lazy(() => import('../games/G06Depth')),
   g07: lazy(() => import('../games/G07Critique')),
-  g10: lazy(() => import('../games/G10Silhouette')),
-  g11: lazy(() => import('../games/G11ColorKey')),
-  g12: lazy(() => import('../games/G12Value')),
-  g13: lazy(() => import('../games/G13LineOfAction')),
-  g14: lazy(() => import('../games/G14BackgroundDirector')),
+  g08: lazy(() => import('../games/G08Challenge')),
+  g09: lazy(() => import('../games/G09Silhouette')),
+  g10: lazy(() => import('../games/G10ColorKey')),
+  g11: lazy(() => import('../games/G11Value')),
+  g12: lazy(() => import('../games/G12LineOfAction')),
+  g13: lazy(() => import('../games/G13BackgroundDirector')),
 }
 
 export default function GamePage() {

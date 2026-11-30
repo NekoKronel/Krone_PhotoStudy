@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { createPlan } from '../lib/plans'
 import { categoryById, categoryTechniqueIds, challenges, techniqueById, termById } from '../data'
 import { update, useStore } from '../lib/store'
 import { categoryProgress } from '../lib/progress'
@@ -10,6 +11,7 @@ export default function CategoryPage() {
   const { cid = '' } = useParams()
   const c = categoryById[cid]
   const s = useStore((x) => x)
+  const nav = useNavigate()
   if (!c) return <NotFound />
   const ids = categoryTechniqueIds(c.id)
   const p = categoryProgress(s, c.id)
@@ -72,6 +74,7 @@ export default function CategoryPage() {
                   <strong>{ch.title}</strong>
                   <span className="muted">ヒント：{ch.hint}</span>
                   <span className="chips">{ch.techniques.map((tid) => <Link key={tid} className="chip link small" to={`/technique/${tid}`}>{techniqueById[tid]?.name}</Link>)}</span>
+                  <span><button type="button" className="btn ghost small" onClick={(e) => { e.preventDefault(); nav(`/planner/${createPlan({ challengeId: ch.id })}/edit`) }}>この課題で撮影計画を作る →</button></span>
                 </span>
               </label>
             ))}

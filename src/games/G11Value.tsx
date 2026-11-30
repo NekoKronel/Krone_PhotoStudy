@@ -47,13 +47,13 @@ const tasks: Task[] = [
       ], explain: <p>優れた画面は、大きな明暗の塊が単純です。似た明るさをまとめて3〜4段階に整理すると、画面が読みやすく力強くなります。「3階調表示」をオンにすると、整理できているかが一目で分かります。撮影前のサムネイルもこの考え方で描きます。</p> } } },
 ]
 
-export default function G12Value() {
-  const game = gameById.g12
+export default function G11Value() {
+  const game = gameById.g11
   const [level, setLevel] = useState<Level>(1)
   const r = useRounds(tasks)
   const [v, setV] = useState<V>({ sky: 70, bld: 60, ground: 50, body: 55, face: 65 })
   const [post, setPost] = useState(false)
-  const record = useGameRecord('g12')
+  const record = useGameRecord('g11')
   const tol = level === 1 ? 1.25 : level === 2 ? 1 : 0.8
   const res = r.done ? r.task.judge(v, tol) : null
 

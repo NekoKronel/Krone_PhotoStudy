@@ -12,17 +12,21 @@ import Games from './pages/Games'
 import GamePage from './pages/GamePage'
 import References from './pages/References'
 import ProgressPage from './pages/ProgressPage'
-import NotYet from './pages/NotYet'
+import Planner from './pages/Planner'
+import PlanEdit from './pages/PlanEdit'
+import PlanView from './pages/PlanView'
+import Reviews from './pages/Reviews'
+import ReviewEdit from './pages/ReviewEdit'
 import NotFound from './pages/NotFound'
 
-const mainNav = [
+const mainNav: { to: string; label: string; end?: boolean; soon?: boolean }[] = [
   { to: '/', label: 'ホーム', end: true },
   { to: '/learn', label: '学習カリキュラム' },
   { to: '/techniques', label: '技法図鑑' },
   { to: '/games', label: 'ミニゲーム・練習室' },
   { to: '/glossary', label: '用語辞典' },
-  { to: '/planner', label: 'ビジュアルプランナー', soon: true },
-  { to: '/review', label: '作品分析・振り返り', soon: true },
+  { to: '/planner', label: 'ビジュアルプランナー' },
+  { to: '/review', label: '作品分析・振り返り' },
   { to: '/progress', label: '学習進捗' },
   { to: '/references', label: '参考資料' },
 ]
@@ -80,8 +84,11 @@ export default function App() {
             <Route path="/games/:gid" element={<GamePage />} />
             <Route path="/references" element={<References />} />
             <Route path="/progress" element={<ProgressPage />} />
-            <Route path="/planner" element={<NotYet title="ビジュアルプランナー" phase={4} desc="撮影テーマ・構図・光・色・ポーズ・参考画像を整理して撮影計画を作る機能です。" />} />
-            <Route path="/review" element={<NotYet title="作品分析・振り返り" phase={4} desc="撮影した写真をチェックリストで振り返り、撮影計画と紐付ける機能です。" />} />
+            <Route path="/planner" element={<Planner />} />
+            <Route path="/planner/:id" element={<PlanView />} />
+            <Route path="/planner/:id/edit" element={<PlanEdit />} />
+            <Route path="/review" element={<Reviews />} />
+            <Route path="/review/:id" element={<ReviewEdit />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <footer className="footer">
