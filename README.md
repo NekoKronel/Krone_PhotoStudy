@@ -1,0 +1,46 @@
+# VRChat Visual Academy
+
+VRChatでの写真・映像撮影に必要な構図・ライティング・色彩・ポージング・背景演出・カメラ・編集を、
+写真／イラスト／映画／コンセプトアートの技法からVRChatへ「翻訳」して学ぶ学習サイト。
+
+## 起動
+
+```bash
+npm install
+npm run dev        # 開発サーバー
+npm run build      # データ検証 → 型チェック → 本番ビルド（dist/）
+npm run validate   # 教材データの整合性チェックのみ
+```
+
+`dist/` は静的ファイルのみ（HashRouter・相対パス）なので、GitHub Pages などにそのまま配置できます。
+
+## 構成
+
+| 場所 | 内容 |
+| --- | --- |
+| `src/data/` | 教材データ（コードと分離）。技法 `techniques-*.ts`、用語 `glossary-*.ts`、カテゴリ・撮影課題 `categories.ts`、参考資料 `references.ts`、ゲーム一覧 `games.ts`、型 `types.ts` |
+| `src/components/diagrams.tsx` | 図解（すべて自作SVG）。ID で技法データから参照 |
+| `src/components/figure.tsx` | 関節角度から人物を描く部品（図解とポージング研究室で共用） |
+| `src/components/Term.tsx` | 用語ポップアップ。本文中の `{{termId}}` / `{{termId|表示名}}` を変換 |
+| `src/games/` | ミニゲーム。`pages/GamePage.tsx` の registry に登録し、`games.ts` で `implemented: true` にする |
+| `src/lib/store.ts` | localStorage 保存（スキーマ v1）。クラウド同期時は load/save を差し替え |
+| `scripts/validate-data.ts` | 全IDの相互参照・図解の存在・未定義用語・クイズ正答番号などを検査 |
+
+## 教材の追加
+
+- **技法**：`techniques-*.ts` に `Technique` を追加（14項目構成：一言・効果・3段階説明・図解・手順・写真/イラスト例・VRChat・注意点・失敗例・課題・関連・クイズ・参考資料）。必要なら `diagrams.tsx` に図解を追加。
+- **用語**：`glossary-*.ts` に追加すると、本文で `{{id}}` と書くだけでポップアップになる。
+- 追加後は `npm run validate` で参照切れを確認。
+
+## VRChat固有情報について
+
+開発時点で公式Wiki（wiki.vrchat.com / docs.vrchat.com）を開発環境から取得できなかったため、
+VRChat固有の機能は「目的と使い方の考え方」を中心に記述し、メニュー名・数値範囲・操作ボタンは断定していません。
+公式情報で確認でき次第、`techniques-4.ts` の VRChat 項目と `glossary-b.ts` の VRChat 用語を更新してください。
+「撮影設定クイズ（GAME 09）」はこの確認後に作成する前提で未実装にしています。
+
+## 実装状況
+
+- Phase 1（ホーム・カリキュラム・技法ページ・技法図鑑・用語辞典・ポップアップ・参考資料・進捗）：実装済み
+- Phase 2（GAME 01〜07）：実装済み
+- Phase 3（GAME 10〜14）、Phase 4（ビジュアルプランナー・振り返り・GAME 08）、GAME 09、Phase 5：未実装（UI上も「準備中」と表示）

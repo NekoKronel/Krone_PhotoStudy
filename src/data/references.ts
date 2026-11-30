@@ -1,0 +1,36 @@
+import type { Reference } from './types'
+
+// 仕様 10 の参考資料。教材本文はこれらを参照して独自に再構成したもので、転載はしていない。
+export const references: Reference[] = [
+  // VRChat
+  { id: 'vrc-wiki-camera', name: 'VRChat Wiki – Camera（日本語）', url: 'https://wiki.vrchat.com/wiki/Camera/ja', lang: 'ja', group: 'VRChat公式・専門資料', uses: ['標準カメラ', '撮影モード', 'カメラ設定', 'フォーカス'], important: true, note: 'VRChat固有機能は必ずこちらで最新仕様を確認してください。' },
+  { id: 'vrc-creators', name: 'VRChat Creator Documentation', url: 'https://creators.vrchat.com/', lang: 'en', group: 'VRChat公式・専門資料', uses: ['公式仕様', '技術的な機能', 'ワールド・アバター制作'] },
+  { id: 'vrc-config', name: 'VRChat Configuration File', url: 'https://docs.vrchat.com/docs/configuration-file', lang: 'en', group: 'VRChat公式・専門資料', uses: ['設定ファイル', '撮影解像度', '保存先のカスタマイズ'] },
+  // 写真
+  { id: 'cambridge', name: 'Cambridge in Colour – Tutorials', url: 'https://www.cambridgeincolour.com/tutorials.htm', lang: 'en', group: '写真撮影教材', uses: ['写真理論', '露出', '焦点距離', '被写界深度', '光学'], important: true },
+  { id: 'adobe-photo', name: 'Adobe – 写真撮影の基本', url: 'https://www.adobe.com/jp/creativecloud/photography/basics.html', lang: 'ja', group: '写真撮影教材', uses: ['初心者向け撮影技法', '構図', '背景ボケ'] },
+  { id: 'nikon-college', name: 'ニコン カレッジ', url: 'https://nij.nikon.com/learn/nikoncollege/', lang: 'ja', group: '写真撮影教材', uses: ['ポートレート', '風景', '構図', '撮影技術'] },
+  // ライティング
+  { id: 'strobist', name: 'Strobist', url: 'https://strobist.blogspot.com/', lang: 'en', group: 'ライティング教材', uses: ['光源の配置', 'キーライト', 'フィルライト', '光の硬さ'], important: true },
+  // イラスト
+  { id: 'clip-tips', name: 'CLIP STUDIO TIPS', url: 'https://tips.clip-studio.com/ja-jp/', lang: 'ja', group: 'イラスト・コンセプトアート教材', uses: ['構図', 'シルエット', 'ポーズ', '色彩設計', '光と影', '背景美術'], important: true },
+  { id: 'proko', name: 'Proko', url: 'https://www.proko.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['人体', 'ジェスチャー', 'シルエット', '光と影'], important: true },
+  { id: 'ctrlpaint', name: 'Ctrl+Paint', url: 'https://www.ctrlpaint.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['明暗', '色彩', '形状', 'デジタルペイント'] },
+  // 編集
+  { id: 'lightroom', name: 'Adobe Lightroom チュートリアル', url: 'https://helpx.adobe.com/jp/lightroom-cc/tutorials.html', lang: 'ja', group: '画像編集教材', uses: ['露出', '色彩', 'トーン'] },
+  { id: 'photoshop', name: 'Adobe Photoshop チュートリアル', url: 'https://helpx.adobe.com/jp/photoshop/tutorials.html', lang: 'ja', group: '画像編集教材', uses: ['レタッチ', '合成', 'マスク', 'レイヤー'] },
+  { id: 'resolve', name: 'DaVinci Resolve', url: 'https://www.blackmagicdesign.com/jp/products/davinciresolve', lang: 'ja', group: '画像編集教材', uses: ['カラーグレーディング', '映像編集'] },
+  // 作例
+  { id: '1x', name: '1X', url: 'https://1x.com/', lang: 'en', group: '写真作品・作例サイト', uses: ['芸術写真', 'ポートレート', '光と影'] },
+  { id: '500px', name: '500px', url: 'https://500px.com/', lang: 'en', group: '写真作品・作例サイト', uses: ['作品研究', '色彩', '構図'] },
+  { id: 'unsplash', name: 'Unsplash', url: 'https://unsplash.com/', lang: 'multi', group: '写真作品・作例サイト', uses: ['初心者向け作例', '背景', '自然光'] },
+  { id: 'pexels', name: 'Pexels', url: 'https://www.pexels.com/ja-jp/', lang: 'ja', group: '写真作品・作例サイト', uses: ['人物写真', 'ポーズ', '光'] },
+]
+
+export const refById = Object.fromEntries(references.map((r) => [r.id, r]))
+
+/** 作例検索リンク（画像は転載せず、出典サイト上で見てもらう） */
+export const exampleSearch = (q: string) => [
+  { label: 'Unsplashで作例を見る', url: `https://unsplash.com/s/photos/${encodeURIComponent(q)}` },
+  { label: 'Pexelsで作例を見る', url: `https://www.pexels.com/ja-jp/search/${encodeURIComponent(q)}/` },
+]
