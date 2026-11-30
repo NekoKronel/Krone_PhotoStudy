@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Decomposition, Finding } from '../../lib/decompose'
 import { analysisLayers, certaintyMeta, layerById, unknownItems, viewModes } from '../../data/studio'
 import type { LayerId } from '../../data/studio-types'
@@ -40,6 +40,28 @@ export function Workspace(p: WorkspaceProps) {
   const [tab, setTab] = useState<Tab>('cards')
   const [selected, setSelected] = useState<string>()
   const [open, setOpen] = useState<Record<string, boolean>>({})
+  const [pinned, setPinned] = useState(true)
+  const viewRef = useRef<HTMLDivElement>(null)
+  // 画像エリア全体（モード切替・画像・表示切替）が画面の高さに収まるよう、画像の最大の高さを決める。
+  // PC：上に固定した画像エリアが画面からはみ出すと、解析を一番下までスクロールしないと画像の下側や操作が見えなくなるため。
+  // スマホ：画像を上部に固定するので、解析結果を読む領域を残すため画面の約3割に抑える。
+  useLayoutEffect(() => {
+    const el = viewRef.current
+    if (!el) return
+    const calc = () => {
+      const stage = el.querySelector('.viewer-stage') as HTMLElement | null
+      if (!stage) return
+      const wide = window.matchMedia('(min-width: 1001px)').matches
+      const chrome = el.scrollHeight - stage.offsetHeight
+      const avail = wide ? window.innerHeight - 68 - chrome - 12 : window.innerHeight * 0.3
+      el.style.setProperty('--viewer-max-h', `${Math.round(Math.max(160, avail))}px`)
+    }
+    calc()
+    const ro = new ResizeObserver(calc)
+    ro.observe(el)
+    window.addEventListener('resize', calc)
+    return () => { ro.disconnect(); window.removeEventListener('resize', calc) }
+  }, [])
   const setLevel = (l: Level) => { setLevelS(l); try { localStorage.setItem(LEVEL_KEY, l) } catch { /* 保存できなくても動作は続ける */ } }
 
   useEffect(() => { setSelected(undefined); setOpen({}) }, [d])
@@ -62,7 +84,7 @@ export function Workspace(p: WorkspaceProps) {
 
   return (
     <div className="studio">
-      <div className="studio-view">
+      <div ref={viewRef} className={`studio-view ${pinned ? 'pinned' : ''}`}>
         <div className="seg modes" role="tablist" aria-label="表示モード">
           {viewModes.map((v) => {
             const n = v.layers.filter((l) => present.has(l)).length
@@ -83,9 +105,10 @@ export function Workspace(p: WorkspaceProps) {
         <div className="toggle-row small">
           <label className="check"><input type="checkbox" checked={overlay} onChange={(e) => setOverlay(e.target.checked)} /> 分析ポイントを表示</label>
           <label className="check"><input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} /> 元画像と比較</label>
-          <span className="muted">画像をクリックすると、近くの分析箇所の解説を開きます。Ctrl＋ホイール／ピンチで拡大。</span>
+          <label className="check mobile-only"><input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} /> 画像を上に固定</label>
+          <span className="muted hint-text">画像をクリックすると、近くの分析箇所の解説を開きます。右上のボタン・Ctrl＋ホイール・ピンチで拡大。</span>
         </div>
-        <p className="small muted">{vm.map === 'tone3' ? '背景：明暗を3階調にした表示。' : vm.map === 'palette' ? '背景：主要な色だけに置き換えた表示。' : vm.map === 'depth' ? '背景：前景（橙）・中景（緑）・背景（青）の推定。' : vm.map === 'heat' ? '背景：目を引きやすい場所ほど赤い表示（推定）。' : vm.map === 'gray' ? '背景：グレースケール（明暗だけを見る）。' : ''}</p>
+        <p className="small muted map-note">{vm.map === 'tone3' ? '背景：明暗を3階調にした表示。' : vm.map === 'palette' ? '背景：主要な色だけに置き換えた表示。' : vm.map === 'depth' ? '背景：前景（橙）・中景（緑）・背景（青）の推定。' : vm.map === 'heat' ? '背景：目を引きやすい場所ほど赤い表示（推定）。' : vm.map === 'gray' ? '背景：グレースケール（明暗だけを見る）。' : ''}</p>
       </div>
 
       <div className="studio-side">

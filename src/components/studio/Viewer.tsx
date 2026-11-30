@@ -207,6 +207,8 @@ export function Viewer({ src, pixels, result, map, findings, selected, onSelect,
 
   return (
     <div className={`viewer ${small ? 'small' : ''}`}>
+      {/* 画像の幅は、高さが --viewer-max-h（画面に収まる高さ）を超えないように決める */}
+      <div className="viewer-stage" style={{ width: `min(100%, calc(var(--viewer-max-h, 100000px) * ${(result.w / result.h).toFixed(4)}))` }}>
       <div ref={box} className="viewer-box" style={{ aspectRatio: `${result.w} / ${result.h}`, cursor: z.s > 1 ? 'grab' : onSelect ? 'crosshair' : 'default' }}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="img" aria-label={alt}>
         <div className="viewer-inner" style={{ transform: `translate(${z.x}px, ${z.y}px) scale(${z.s})` }}>
@@ -224,13 +226,17 @@ export function Viewer({ src, pixels, result, map, findings, selected, onSelect,
           {compare && <div className="viewer-split" style={{ left: `${split}%` }}><span>元画像｜分析</span></div>}
         </div>
       </div>
+      {/* 拡大・縮小は画像の右上に重ね、スクロール位置に関係なく常に操作できるようにする */}
+      {!small && (
+        <div className="zoom-tools" role="group" aria-label="拡大・縮小">
+          <button type="button" onClick={() => zoomAt(1 / 1.4)} disabled={z.s <= 1} aria-label="縮小">－</button>
+          <span aria-live="polite">{Math.round(z.s * 100)}%</span>
+          <button type="button" onClick={() => zoomAt(1.4)} disabled={z.s >= 6} aria-label="拡大">＋</button>
+          <button type="button" onClick={() => setZ({ s: 1, x: 0, y: 0 })} disabled={z.s === 1} aria-label="全体を表示">全体</button>
+        </div>
+      )}
+      </div>
       <div className="viewer-tools">
-        {!small && <>
-          <button type="button" className="btn ghost small" onClick={() => zoomAt(1 / 1.4)} disabled={z.s <= 1} aria-label="縮小">－</button>
-          <span className="small muted" aria-live="polite">{Math.round(z.s * 100)}%</span>
-          <button type="button" className="btn ghost small" onClick={() => zoomAt(1.4)} disabled={z.s >= 6} aria-label="拡大">＋</button>
-          <button type="button" className="btn ghost small" onClick={() => setZ({ s: 1, x: 0, y: 0 })} disabled={z.s === 1}>全体</button>
-        </>}
         {compare && <label className="split-range small">比較位置 <input type="range" min={0} max={100} value={split} onChange={(e) => setSplit(Number(e.target.value))} aria-label="元画像と分析結果の境目" /></label>}
       </div>
     </div>

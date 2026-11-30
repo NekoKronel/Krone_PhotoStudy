@@ -614,3 +614,25 @@ textarea { font: inherit; color: var(--text); background: var(--surface); border
 .chip { max-width: 100%; }
 .chip.link { white-space: normal; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* 写真分解スタジオ：画像エリアを画面内に収める */
+.viewer-stage { position: relative; margin: 0 auto; max-width: 100%; }
+.zoom-tools { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(20, 22, 30, .72); color: #fff; font-size: .8rem; z-index: 2; }
+.zoom-tools button { min-width: 32px; height: 30px; border: 0; border-radius: 999px; background: transparent; color: #fff; font-weight: 700; padding: 0 .5em; }
+.zoom-tools button:hover:not(:disabled) { background: rgba(255, 255, 255, .18); }
+.zoom-tools button:disabled { opacity: .4; }
+.zoom-tools span { min-width: 3.2em; text-align: center; }
+.viewer-tools:empty { display: none; }
+.studio-view { max-height: none; }
+.mobile-only { display: none; }
+@media (min-width: 1001px) { .studio-view { top: 64px; } }
+@media (max-width: 1000px) {
+  .mobile-only { display: inline-flex; }
+  /* スマホ・タブレット：画像を上部に固定し、その下で解析結果をスクロールする */
+  .studio-view.pinned { position: sticky; top: 56px; z-index: 5; background: var(--bg); padding: .4rem 0 .5rem; margin: 0 -2px; box-shadow: 0 6px 10px -8px rgba(0, 0, 0, .35); }
+  .studio-view.pinned .seg.modes, .studio-view.pinned .layer-toggles { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .studio-view.pinned .seg.modes button, .studio-view.pinned .layer-chip { flex-shrink: 0; }
+  .studio-view.pinned .map-note, .studio-view.pinned .hint-text { display: none; }
+  .studio-view.pinned .toggle-row { margin: 0; gap: .3rem .8rem; }
+  .studio:has(.studio-view.pinned) .fcard { scroll-margin-top: 58vh; }
+}
