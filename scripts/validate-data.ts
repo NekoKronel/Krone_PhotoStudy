@@ -47,6 +47,24 @@ challenges.forEach((c) => c.techniques.forEach((id) => !techniqueById[id] && err
 recommendedPath.forEach((id) => !techniqueById[id] && err(`recommendedPath: 技法なし ${id}`))
 references.forEach((r) => { if (!/^https:\/\//.test(r.url)) err(`reference ${r.id}: URL不正`) })
 
+// ---- 更新履歴
+{
+  const { changelog } = await import('../src/data/changelog.ts')
+  const routes = /^\/(learn|technique|techniques|glossary|games|references|progress|planner|review|works|studio|recipes|gimmicks|sync|changelog)?(\/[a-z0-9-]+)?$/
+  let prev = '9999-99-99'
+  for (const e of changelog) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) err(`changelog「${e.title}」: 日付の形式が不正 ${e.date}`)
+    if (e.date > prev) err(`changelog「${e.title}」: 新しいものから順に並んでいない`)
+    prev = e.date
+    if (!e.items.length) err(`changelog「${e.title}」: 内容がない`)
+    for (const l of e.links ?? []) {
+      if (!routes.test(l.to)) err(`changelog「${e.title}」: 不明なリンク ${l.to}`)
+      const m = l.to.match(/^\/(technique|glossary|games|recipes|gimmicks|learn)\/(.+)$/)
+      if (m && !({ technique: techniqueById, glossary: termById, games: gameById, recipes: Object.fromEntries(recipes.map((r) => [r.id, r])), gimmicks: gimmickById, learn: Object.fromEntries(categories.map((c) => [c.id, c])) } as Record<string, Record<string, unknown>>)[m[1]][m[2]]) err(`changelog「${e.title}」: リンク先が存在しない ${l.to}`)
+    }
+  }
+}
+
 // ---- 写真分解スタジオ・撮影レシピ・ギミック
 dup('analysis feature', analysisFeatures.map((f) => f.id))
 dup('recipe', recipes.map((r) => r.id))

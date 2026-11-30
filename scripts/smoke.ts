@@ -12,7 +12,7 @@ const { chromium } = require('playwright')
 const base = (process.argv[2] ?? 'http://localhost:4173/').replace(/\/?$/, '/') + '#'
 
 const routes = [
-  '/', '/learn', '/techniques', '/games', '/glossary', '/references', '/progress', '/planner', '/review', '/works', '/analyze', '/studio', '/recipes', '/gimmicks', '/sync',
+  '/', '/learn', '/techniques', '/games', '/glossary', '/references', '/progress', '/planner', '/review', '/works', '/analyze', '/studio', '/recipes', '/gimmicks', '/sync', '/changelog',
   ...categories.map((c) => `/learn/${c.id}`), ...techniques.map((t) => `/technique/${t.id}`),
   ...games.map((g) => `/games/${g.id}`), ...recipes.map((r) => `/recipes/${r.id}`), ...gimmicks.map((g) => `/gimmicks/${g.id}`), ...terms.slice(0, 20).map((t) => `/glossary/${t.id}`),
 ]

@@ -6,6 +6,7 @@ import { useStore } from '../lib/store'
 import { overallProgress, recentVisited } from '../lib/progress'
 import { Diagram } from '../components/diagrams'
 import { navGroups } from '../lib/nav'
+import { changelog } from '../data/changelog'
 import { ProgressBar } from '../components/ui'
 
 export default function Home() {
@@ -33,6 +34,15 @@ export default function Home() {
       </section>
 
       <AboutSite />
+
+      <section className="card news" aria-labelledby="news-title">
+        <div className="news-head"><h2 id="news-title">最新の更新</h2><Link to="/changelog" className="more">更新履歴をすべて見る →</Link></div>
+        <ul className="news-list">
+          {changelog.slice(0, 3).map((e) => (
+            <li key={e.title}><time dateTime={e.date} className="small muted">{e.date.replace(/-/g, '/')}</time><span className={`cl-kind ${e.kind === '追加' ? 'add' : e.kind === '改善' ? 'improve' : 'fix'}`}>{e.kind}</span><Link to="/changelog">{e.title}</Link></li>
+          ))}
+        </ul>
+      </section>
 
       <section className="journey" aria-label="サイトの使い方">
         {navGroups.map((g, gi) => (

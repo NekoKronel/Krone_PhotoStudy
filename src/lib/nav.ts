@@ -23,6 +23,7 @@ export const navGroups: NavGroup[] = [
     { to: '/progress', label: '学習進捗', icon: 'progress', desc: '記録とおすすめ' },
     { to: '/sync', label: 'アカウント・同期', icon: 'sync', desc: '別の端末と同期' },
     { to: '/references', label: '参考資料', icon: 'refs', desc: '外部の教材サイト' },
+    { to: '/changelog', label: '更新履歴', icon: 'history', desc: '追加・改善・修正の記録' },
   ] },
 ]
 

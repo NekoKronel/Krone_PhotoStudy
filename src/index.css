@@ -644,3 +644,23 @@ textarea { font: inherit; color: var(--text); background: var(--surface); border
   .studio:has(.studio-view.pinned) { gap: .5rem; }
   .studio:has(.studio-view.pinned) .fcard { scroll-margin-top: 55vh; }
 }
+
+/* 更新履歴 */
+.cl-kind { display: inline-block; font-size: .72rem; font-weight: 700; padding: .1em .55em; border-radius: 6px; margin-right: .5em; vertical-align: middle; white-space: nowrap; }
+.cl-kind.add { background: var(--ok-bg); color: var(--ok); }
+.cl-kind.improve { background: #e3ecf8; color: #2f5f9e; }
+.cl-kind.fix { background: #fdf1dc; color: #9a6510; }
+@media (prefers-color-scheme: dark) { .cl-kind.improve { background: #1e2a3c; color: #9cc0f0; } .cl-kind.fix { background: #3a2f1a; color: #f0c070; } }
+.cl-day h2 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; color: var(--muted); }
+.cl-entry { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 10px; padding: .7rem 1rem; margin: .6rem 0; }
+.cl-entry.add { border-left-color: var(--ok); }
+.cl-entry.improve { border-left-color: #4a7fc0; }
+.cl-entry.fix { border-left-color: var(--accent); }
+.cl-entry h3 { font-size: 1rem; margin: 0 0 .3rem; }
+.cl-entry ul { margin: .2rem 0; padding-left: 1.2em; font-size: .92rem; }
+.cl-entry li { margin: .2em 0; }
+.news-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.news-head h2 { margin: 0; }
+.news-list { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .45rem; }
+.news-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; }
+.news-list li { margin: 0; line-height: 1.5; }
