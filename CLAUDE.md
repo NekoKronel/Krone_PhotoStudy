@@ -16,7 +16,8 @@ npm install
 npm run dev        # 開発サーバー
 npm run validate   # 教材データの整合性チェック（参照切れ・図解の有無・クイズ正答番号など）
 npm run test:decompose   # 画像分解の回帰テスト（合成画像10種で期待する所見が出るか。-v で全所見）
-npm run build      # validate → test:decompose → tsc → vite build（dist/）
+npm run bench:decompose  # 画像分解の精度測定（合成シーン20種：注目点が人物に当たる率・主役範囲のIoU・誤検出。--png <dir> で推定を重ねた画像、--strict は build で使用）
+npm run build      # validate → test:decompose → bench:decompose --strict → tsc → vite build（dist/）
 npx vite preview --port 4173   # ビルド結果の配信（スモークテストの前に起動）
 npm run smoke      # 全ページ巡回のスモークテスト（Playwright。h1・参照切れ・JSエラー・スマホ横スクロール・写真分解スタジオの分析→保存）
 npm run smoke -- https://nekokronel.github.io/Krone_PhotoStudy/   # 公開サイトに対して実行
@@ -41,9 +42,9 @@ npm run smoke -- https://nekokronel.github.io/Krone_PhotoStudy/   # 公開サイ
 | `src/pages/` | 各ページ。ゲームは `GamePage.tsx` の registry に登録 |
 | `src/lib/` | `store.ts` `imageStore.tsx` `plans.ts`（計画・振り返り・作品の操作と画像の参照カウント削除）`analyze.ts`（画像分析）`advice.ts`（撮影アドバイス）`insights.ts`（学習履歴の分析）`sync.ts`（クラウド同期）`backup.ts` `nav.ts`（導線の定義） |
 | `src/data/`（スタジオ） | `studio.ts`（スタジオ関連の入口。メインバンドルに入れないため `index.ts` と分離）、`studio-types.ts`、`analysis-layers.ts`（9レイヤー・表示モード・確度・判断困難な項目・ポーズの確認ポイント）、`analysis-features-1/2.ts`（分析項目65件の知識：解説2段階・印象・再現手順・再現方法A/B/C・関連技法/用語/ギミック・練習課題・イラストとの関係）、`recipes.ts`（撮影レシピ18件）、`gimmicks.ts`（ギミック種別11件・BOOTH検索リンク） |
-| `src/lib/`（スタジオ） | `decompose.ts`（画像分解エンジン）、`recipeGen.ts`（レシピ自動生成・レシピ照合・改善提案・Before/After比較・クイズ）、`studio.ts`（分析の保存・削除・再分析） |
+| `src/lib/`（スタジオ） | `decompose.ts`（画像分解エンジン）、`subject.ts`（主役・注目点の推定：色の差・背景らしさ（縁からの測地距離）・ピント・光源の割り引き・肌に近い色のまとまり）、`recipeGen.ts`（レシピ自動生成・レシピ照合・改善提案・Before/After比較・クイズ）、`studio.ts`（分析の保存・削除・再分析） |
 | `src/components/studio/` | `Viewer`（拡大縮小・移動・レイヤー重ね・比較スライダー・クリック選択）、`Workspace`（画像＋タブ）、`FindingCard`、`RecipePanel`、`LearnPanel`、`ComparePanel`、`AnalyzeSetup` |
-| `scripts/` | `validate-data.ts`（ビルド時に実行。分析エンジンが出す所見IDと知識データの対応も検査）、`test-decompose.ts`＋`decompose-fixtures.ts`（画像分解の回帰テスト）、`smoke.ts`（スモークテスト） |
+| `scripts/` | `validate-data.ts`（ビルド時に実行。分析エンジンが出す所見IDと知識データの対応も検査）、`test-decompose.ts`＋`decompose-fixtures.ts`（画像分解の回帰テスト）、`bench-decompose.ts`＋`scene-fixtures.ts`（VRChat 写真風の合成シーン20種での精度測定。自作のアニメ調アバターと背景）、`smoke.ts`（スモークテスト） |
 
 ## 教材・機能の追加ルール
 
@@ -51,7 +52,8 @@ npm run smoke -- https://nekokronel.github.io/Krone_PhotoStudy/   # 公開サイ
 - **用語**：`glossary-*.ts` に追加すれば本文の `{{id}}` から参照できる
 - **ゲーム**：`src/games/Gxx*.tsx` を作り、`GamePage.tsx` の registry と `games.ts`（`implemented: true`）に登録。共通仕様（操作説明・ヒント・3段階の難易度・得点・失敗理由の解説・再挑戦・進捗記録・関連ページへのリンク）は `GameShell` / `ResultPanel` を使えば満たせる。出題のランダム性は `useRounds` の `round` を依存にして初期状態や課題のバリエーションを作り直す方式で統一している
 - **分析項目（所見）**：`decompose.ts` で `add({ id: 'xxx', ... })` を出したら、同じ ID の知識を `analysis-features-*.ts` に追加する（validate が双方向に検査する）。座標は必ず 0..1 の正規化座標。結果の文章は「〜に近い」「〜の可能性があります」と書き、意図・機材を断定しない
-- **検出ロジックを変えたら** `npm run test:decompose` を通す。新しい検出には `decompose-fixtures.ts` に期待（expect）と誤検出の禁止（forbid）を持つ合成画像を足す
+- **検出ロジックを変えたら** `npm run test:decompose` と `npm run bench:decompose` を通す。新しい検出には `decompose-fixtures.ts` に期待（expect）と誤検出の禁止（forbid）を持つ合成画像を足す。人物写真らしい場面での当たり外れは `scene-fixtures.ts` のシーン（正解の主役範囲・顔の位置つき）で測る。`--png` の画像を目で見て確認する
+- 精度の基準（bench --strict）：注目点が人物に当たる 90% 以上・主役範囲の平均IoU 0.35 以上・誤検出 0（2026年11月の改善時点で 20/20・0.59・0。改善前のエンジンは 16/20・0.29・誤検出5）
 - **撮影レシピ**：`recipes.ts` に追加。`features` は分析項目IDで、写真分析の結果との照合に使う
 - **更新履歴**：利用者から見て何かが変わる変更（機能の追加・改善・不具合や教材の修正）をしたら、`src/data/changelog.ts` の先頭に1件追加する（日本時間の日付・種類「追加／改善／修正」・何が変わったかを利用者向けの言葉で・関連ページへのリンク）。`/changelog` とホームの「最新の更新」に表示され、validate が日付の順とリンク先を検査する。内部だけの変更（テスト・ドキュメント・デプロイ設定）は載せない
 - 未実装の機能を実装済みのように見せない（仕様の指示）。準備中のものは UI 上でも「準備中」と表示する
@@ -92,7 +94,8 @@ npm run smoke -- https://nekokronel.github.io/Krone_PhotoStudy/   # 公開サイ
 - 独自ドメインの設定（利用者に手順は説明済み。コードの変更は不要）
 - 本物の GitHub Gist での同期動作確認
 - 画像分析の精度向上。実際の VRChat 写真は使わない方針なので、検証は `decompose-fixtures.ts` の合成画像（必要なら自作の3D風・イラスト風の合成シーン）を増やして行う
-- 主役の推定は「注目度（明暗・色・輪郭の差）」によるもので、人物を認識していない。白飛びした光源は主役候補から割り引いている
+- 主役の推定（`subject.ts`）は色の差・背景らしさ・ピント・肌に近い色のまとまりによるもので、人物・顔を認識していない。白飛びした光源は主役候補から割り引いている。主役の領域の中の線・白飛びは、魚眼・あおり/ふかん・フレアの判定に使わない。寄りの写真では魚眼を判定しない（判断困難に出す）
+- 主役推定の既知の弱点：服や髪が背景とほぼ同じ色だと主役の範囲が顔だけになる（白背景に白い服など）。人型でないアバターでは肌の手がかりが使えず、面積だけで距離感を判断する
 
 ## Git
 

@@ -4,6 +4,7 @@
 // 結果は「高い確度（画像上で明確に確認できる）／推定（可能性がある）／判断困難」に分け、
 // 撮影者の意図や使用機材は断定しない。座標はすべて 0..1 の正規化座標（元画像のサイズに依存しない）。
 import { analyzePixels, GH, GW, hueDist, rgbToHsv, type Analysis } from './analyze'
+import { estimateSubject } from './subject'
 import type { Certainty, LayerId } from '../data/studio-types'
 
 export type Shape =
@@ -238,46 +239,48 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
 
   // 主題の領域：視線が集まりやすいセルのうち、ピークとつながる範囲。
   // 太陽・ライトなど白飛びした光源は最も目を引きやすいが「主役」ではないことが多いので、主役の推定では割り引く
-  const salRaw = base.saliencyGrid
   // 光源の芯（白飛びを含むセル）と、その周り2セル以内の明るいにじみを「光源の領域」とする
   const core = Array.from({ length: C }, (_, i) => cClip[i] > cN[i] * 0.08 && cellL[i] > 0.6)
   const lightArea = Array.from({ length: C }, (_, i) => core[i] || (cellL[i] > Math.max(0.5, base.meanLuma + 0.1) && core.some((c, j) => c && Math.hypot((j % GW) - (i % GW), Math.floor(j / GW) - Math.floor(i / GW)) <= 2.3)))
   const isLightCell = (i: number) => lightArea[i]
-  const lightCells = lightArea.filter(Boolean).length
-  const salAdj = salRaw.map((v, i) => (isLightCell(i) ? v * 0.3 : v))
-  const otherPeak = Math.max(...salAdj)
-  const useAdj = lightCells > 0 && lightCells < C * 0.25 && otherPeak > 0.35
-  const sal = useAdj ? salAdj.map((v) => v / otherPeak) : salRaw
+  // 主役と注目点の推定（色の差・背景らしさ・ピント・光源の割り引き。subject.ts）
+  const est = estimateSubject({ w, h, rgba: d, Y, mag, lap })
+  for (const [k, v] of Object.entries(est.debug)) debugInfo[`subj.${k}`] = v
+  debugInfo['subj.skinH'] = est.skinBox ? est.skinBox.h : -1; debugInfo['subj.skinW'] = est.skinBox ? est.skinBox.w : -1; debugInfo['subj.fgFrac'] = est.fgFrac
+  const sal = est.sal
+  const attention = est.attention
   const pk = sal.indexOf(Math.max(...sal))
-  const lightIsTop = useAdj && isLightCell(salRaw.indexOf(Math.max(...salRaw)))
-  const subjThr = Math.max(0.5, [...sal].sort((a, b) => b - a)[Math.floor(C * 0.12)])
-  const inSubj = new Uint8Array(C)
-  const stack = [pk]; inSubj[pk] = 1
-  while (stack.length) {
-    const i = stack.pop()!, x = i % GW, y = Math.floor(i / GW)
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nx = x + dx, ny = y + dy
-      if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue
-      const j = ny * GW + nx
-      if (!inSubj[j] && sal[j] >= subjThr) { inSubj[j] = 1; stack.push(j) }
-    }
-  }
-  let bx0 = GW, by0 = GH, bx1 = 0, by1 = 0
-  inSubj.forEach((v, i) => { if (v) { const x = i % GW, y = Math.floor(i / GW); bx0 = Math.min(bx0, x); by0 = Math.min(by0, y); bx1 = Math.max(bx1, x); by1 = Math.max(by1, y) } })
-  bx0 = Math.max(0, bx0 - 1); by0 = Math.max(0, by0 - 1); bx1 = Math.min(GW - 1, bx1 + 1); by1 = Math.min(GH - 1, by1 + 1)
-  const subject = { x: bx0 / GW, y: by0 / GH, w: (bx1 - bx0 + 1) / GW, h: (by1 - by0 + 1) / GH }
+  const lightIsTop = est.lightIsTop
+  const inSubj = est.mask
+  const bx0 = Math.max(0, Math.floor(est.subject.x * GW + 0.01)), by0 = Math.max(0, Math.floor(est.subject.y * GH + 0.01))
+  const bx1 = Math.min(GW - 1, Math.ceil((est.subject.x + est.subject.w) * GW - 0.01) - 1), by1 = Math.min(GH - 1, Math.ceil((est.subject.y + est.subject.h) * GH - 0.01) - 1)
+  const subject = est.subject
   const inBox = (i: number) => { const x = i % GW, y = Math.floor(i / GW); return x >= bx0 && x <= bx1 && y >= by0 && y <= by1 }
   const nearBox = (i: number, m: number) => { const x = i % GW, y = Math.floor(i / GW); return !inBox(i) && x >= bx0 - m && x <= bx1 + m && y >= by0 - m && y <= by1 + m }
   const subjArea = subject.w * subject.h
-  let focus = base.focus
-  if (useAdj) {
-    let fx = 0, fy = 0, fw = 0
-    const px0 = pk % GW, py0 = Math.floor(pk / GW)
-    sal.forEach((v, i) => { const x = i % GW, y = Math.floor(i / GW); if (v >= 0.6 && Math.hypot(x - px0, y - py0) <= 3.2) { const k = v * v; fx += ((x + 0.5) / GW) * k; fy += ((y + 0.5) / GH) * k; fw += k } })
-    focus = { x: fx / fw, y: fy / fw, strength: 1 }
-  }
+  const focus = { ...est.focus, strength: 1 }
+  // 注目点のまわりの明暗差（画面全体の明暗差に対する比）。analyze.ts と同じ式で、新しい注目点について求め直す
+  const focalContrast = (() => {
+    let gs = 0, gs2 = 0; for (let i = 0; i < N; i++) { gs += Y[i]; gs2 += Y[i] * Y[i] }
+    const std = Math.sqrt(Math.max(0, gs2 / N - (gs / N) ** 2))
+    const fxp = Math.round(focus.x * w), fyp = Math.round(focus.y * h), rad = Math.round(Math.min(w, h) * 0.12)
+    let ls = 0, ls2 = 0, ln = 0
+    for (let y = Math.max(0, fyp - rad); y < Math.min(h, fyp + rad); y++) for (let x = Math.max(0, fxp - rad); x < Math.min(w, fxp + rad); x++) { const v = Y[y * w + x]; ls += v; ls2 += v * v; ln++ }
+    const lstd = ln ? Math.sqrt(Math.max(0, ls2 / ln - (ls / ln) ** 2)) : 0
+    return std ? lstd / std : 0
+  })()
+  /** 主役の範囲を上下左右に 30% 広げた枠の中か（画素）。顔のアップなど主役が大きいときの髪や輪郭の線を、背景の線と区別するため */
+  const nearSubject = (x: number, y: number) => { const mx = subject.w * 0.3, my = subject.h * 0.3, u = x / w, v = y / h; return u >= subject.x - mx && u <= subject.x + subject.w + mx && v >= subject.y - my && v <= subject.y + subject.h + my }
+  // 距離感（寄り・引き）の目安。カメラの分析と、顔のアップでの魚眼の判定に使う
+  const sb = est.skinBox
+  const faceH = sb ? Math.min(sb.h * h, sb.w * w * 1.3) / h : null
+  const shot = faceH !== null ? (faceH >= 0.28 ? 'close' : faceH < 0.05 && subject.h < 0.5 ? 'long' : 'medium') : subjArea > 0.32 ? 'close' : subjArea < 0.07 ? 'long' : 'medium'
+  const distWhy = faceH !== null ? `主役の中の肌に近い色のまとまり（顔の可能性）の高さ：画面の約${pct(faceH)}／主役と推定した領域：画面の${pct(subjArea)}（人物や顔を認識しているわけではありません）` : `主役と推定した領域：画面の${pct(subjArea)}（人物を認識しているわけではありません）`
 
-  const lines = houghLines(w, h, mag, gxA, gyA, 0.35)
+  // 直線は主役の領域の外のものだけを使う（アバターの髪・手足の輪郭を、建物や床の線と取り違えないため）。
+  // ただし、寄りの写真でなければ、画面の対角線の3割より長い線は人物の輪郭とは考えにくいので残す
+  const diagLen = Math.hypot(w, h)
+  const lines = houghLines(w, h, mag, gxA, gyA, 0.35).filter((l) => (shot !== 'close' && l.len > diagLen * 0.3) || [0.25, 0.5, 0.75].filter((t) => est.inRegion(l.x1 + (l.x2 - l.x1) * t, l.y1 + (l.y2 - l.y1) * t)).length < 2)
   const nx = (x: number) => r3(x / w), ny = (y: number) => r3(y / h)
   const lineShape = (l: Line, dash = false): Shape => ({ t: 'line', x1: nx(l.x1), y1: ny(l.y1), x2: nx(l.x2), y2: ny(l.y2), dash })
 
@@ -305,6 +308,20 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
     let best: { x: number; y: number; wt: number; set: Set<number> } | null = null
     votes.forEach((v) => { if (v.set.size >= 3 && (!best || v.set.size > best.set.size || (v.set.size === best.set.size && v.wt > best.wt))) best = v })
     if (best) { const b = best as { x: number; y: number; wt: number; set: Set<number> }; vp = { x: b.x / b.wt, y: b.y / b.wt, lines: [...b.set].map((k) => obl[k]) } }
+    // 3本そろわなくても、長い2本の線が画面内の1点に向かって集まって終わっている（V字）なら消失点とみなす。
+    // 人物などに隠れて、部屋の四隅の線が2本しか見えないことが多いため。途中で交差しているだけの線（X字）は除く
+    if (!vp) {
+      const long = obl.filter((l) => l.len > Math.hypot(w, h) * 0.25).sort((a, b) => b.len - a.len)
+      outer: for (let i = 0; i < long.length; i++) for (let j = i + 1; j < long.length; j++) {
+        const a = long[i], b = long[j]
+        if (Math.abs(a.ang - b.ang) < 40 || Math.abs(a.ang - b.ang) > 140) continue
+        const p = intersect(a, b); if (!p) continue
+        const ux = p[0] / w, uy = p[1] / h
+        if (ux < 0.1 || ux > 0.9 || uy < 0.1 || uy > 0.9) continue
+        const endNear = (l: Line) => Math.min(Math.hypot(l.x1 - p[0], l.y1 - p[1]), Math.hypot(l.x2 - p[0], l.y2 - p[1])) < Math.hypot(w, h) * 0.1
+        if (endNear(a) && endNear(b)) { vp = { x: ux, y: uy, lines: [a, b] }; break outer }
+      }
+    }
   }
 
   // ======================================================== A. 構図
@@ -325,9 +342,15 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
     if (gold.d < 0.05 && gold.d < near.d - 0.02) add({ id: 'comp-golden', layer: 'comp', certainty: 'estimate', score: 1 - gold.d / 0.05,
       result: '目を引く場所が黄金比の分割線の交点付近にあります。三分割よりやや中央寄りの、黄金比に近い配置です。',
       evidence: `黄金比の交点との距離：${pct(gold.d)}（三分割の交点は${pct(near.d)}）`, shapes: [{ t: 'grid', kind: 'golden' }, { t: 'grid', kind: 'spiral', flip: (gold.ax > 0.5 ? 1 : 0) + (gold.ay > 0.5 ? 2 : 0) }, focusShape] })
+    // 全身・半身の人物では顔が画面の上の方に来るため、注目点だけでなく「主役と注目点が左右の中央にある」場合も中央構図とみなす
+    const subjCx = subject.x + subject.w / 2
+    const centeredBody = Math.abs(subjCx - 0.5) < 0.06 && Math.abs(focus.x - 0.5) < 0.06 && focus.y > 0.08 && focus.y < 0.92 && subject.w < 0.6
     if (dCenter < 0.1) add({ id: 'comp-center', layer: 'comp', certainty: dCenter < 0.06 ? 'high' : 'estimate', score: 1 - dCenter / 0.1,
       result: '目を引く場所が画面の中央付近にあり、中央構図（日の丸構図）に近い配置です。',
       evidence: `中央からの距離：${pct(dCenter)}`, shapes: [{ t: 'grid', kind: 'center' }, focusShape] })
+    else if (centeredBody) add({ id: 'comp-center', layer: 'comp', certainty: 'estimate', score: 1 - Math.abs(subjCx - 0.5) / 0.06,
+      result: '主役が画面の左右の中央に置かれており、中央構図（日の丸構図）に近い配置です。',
+      evidence: `主役と推定した範囲の中心の横位置：${pct(subjCx)}、目を引く場所の横位置：${pct(focus.x)}`, shapes: [{ t: 'grid', kind: 'center' }, subjRect, focusShape] })
 
     // 対角線：長い斜めの直線、または主要な要素が対角線上に並ぶ
     const diag = lines.filter((l) => (l.ang > 25 && l.ang < 65) || (l.ang > 115 && l.ang < 155)).filter((l) => l.len > Math.min(w, h) * 0.35)
@@ -409,9 +432,11 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
       else add({ id: 'cam-dutch', layer: 'camera', certainty: 'estimate', score: Math.min(1, at / 20), result: `画面がはっきり傾いています（約${at.toFixed(0)}°）。ダッチアングル（意図的な傾き）による不安定さや動きの表現の可能性があります。`, evidence: `投影プロファイル法による傾き ${t.toFixed(1)}°`, shapes: sh })
     }
     // 縦線の収束（あおり・ふかん）
-    const vert = lines.filter((l) => l.ang > 65 && l.ang < 115 && Math.abs(l.ang - 90) > 1.2)
+    const vert = lines.filter((l) => l.ang > 65 && l.ang < 115 && Math.abs(l.ang - 90) > 1.2 && !nearSubject((l.x1 + l.x2) / 2, (l.y1 + l.y2) / 2))
     let up = 0, down = 0
     for (let i = 0; i < vert.length; i++) for (let j = i + 1; j < vert.length; j++) {
+      // 同じ物の両側の輪郭（脚・柱の左右など）ではなく、横に離れた線どうしの組だけを数える
+      if (Math.abs((vert[i].x1 + vert[i].x2) / 2 - (vert[j].x1 + vert[j].x2) / 2) < w * 0.15) continue
       const p = intersect(vert[i], vert[j]); if (!p) continue
       if (p[1] < 0 && p[1] > -6 * h) up++
       else if (p[1] > h && p[1] < 7 * h) down++
@@ -442,10 +467,11 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
     const strongPersp = vp && vp.lines.length >= 3 && vp.x > -0.2 && vp.x < 1.2 && vp.y > -0.2 && vp.y < 1.2
     if (strongPersp && subjArea > 0.12) add({ id: 'cam-wide', layer: 'camera', certainty: 'estimate', score: 0.6, result: '強い遠近感（線の集まり）と近い距離感から、広角らしい表現の可能性があります。正確な画角（焦点距離）は画像だけでは確定できません。', evidence: `消失点に集まる直線 ${vp!.lines.length}本、主役の領域 ${pct(subjArea)}`, shapes: vpShape })
     else if (!vp && blurRatio !== null && blurRatio > 1.8 && lines.filter((l) => isOblique(l.ang)).length <= 2) add({ id: 'cam-tele', layer: 'camera', certainty: 'estimate', score: Math.min(1, blurRatio / 3), result: '遠近感（線の集まり）が弱く、背景が大きくぼけていることから、望遠らしい（圧縮された）表現の可能性があります。正確な画角は画像だけでは確定できません。', evidence: `主役と周囲のシャープさの比 ${blurRatio.toFixed(2)}、斜めの直線がほとんどない`, shapes: [subjRect] })
-    // 距離感
-    if (subjArea > 0.32) add({ id: 'cam-close', layer: 'camera', certainty: 'estimate', score: subjArea, result: '目を引く領域が画面の大きな割合を占めており、被写体に近づいた「寄り」の距離感です。', evidence: `主役と推定した領域：画面の${pct(subjArea)}（人物を認識しているわけではありません）`, shapes: [subjRect] })
-    else if (subjArea < 0.07) add({ id: 'cam-long', layer: 'camera', certainty: 'estimate', score: 1 - subjArea * 10, result: '目を引く領域が小さく、周囲の空間が広く写った「引き」の距離感です。', evidence: `主役と推定した領域：画面の${pct(subjArea)}`, shapes: [subjRect] })
-    else add({ id: 'cam-medium', layer: 'camera', certainty: 'estimate', score: 0.4, result: '主役と周囲の空間が両方見える、中くらいの距離感です。', evidence: `主役と推定した領域：画面の${pct(subjArea)}`, shapes: [subjRect] })
+    // 距離感：主役の中に「肌に近い色のまとまり」があれば、その高さ（人物なら顔の大きさ）を主な目安にする。
+    // 見つからないとき（人型でないアバター・後ろ姿など）は、主役と推定した領域の面積で判断する
+    if (shot === 'close') add({ id: 'cam-close', layer: 'camera', certainty: 'estimate', score: faceH !== null ? Math.min(1, faceH * 2) : subjArea, result: '主役が画面の大きな割合を占めており、被写体に近づいた「寄り」の距離感です。', evidence: distWhy, shapes: [subjRect] })
+    else if (shot === 'long') add({ id: 'cam-long', layer: 'camera', certainty: 'estimate', score: faceH !== null ? 0.7 : 1 - subjArea * 10, result: '主役が小さく、周囲の空間が広く写った「引き」の距離感です。', evidence: distWhy, shapes: [subjRect] })
+    else add({ id: 'cam-medium', layer: 'camera', certainty: 'estimate', score: 0.4, result: '主役と周囲の空間が両方見える、中くらいの距離感です。', evidence: distWhy, shapes: [subjRect] })
     unknown.push({ id: 'lens', why: '正確な焦点距離・カメラの位置は、完成画像からは確定できません（広角・望遠「らしさ」の推定のみ）。' })
   }
 
@@ -635,21 +661,21 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
   // ======================================================== F. 視線誘導
   if (want('gaze')) {
     const peaks: { i: number; v: number }[] = []
-    const order = salRaw.map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v)
+    const order = attention.map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v)
     for (const p of order) {
       if (p.v < 0.3 || peaks.length >= 4) break
       if (peaks.some((q) => Math.hypot((q.i % GW) - (p.i % GW), Math.floor(q.i / GW) - Math.floor(p.i / GW)) < 4.5)) continue
       peaks.push(p)
     }
-    const stops = peaks.map((p, k) => ({ x: k === 0 ? base.focus.x : cx(p.i), y: k === 0 ? base.focus.y : cy(p.i), v: p.v }))
+    const stops = peaks.map((p, k) => ({ x: k === 0 && !lightIsTop ? focus.x : cx(p.i), y: k === 0 && !lightIsTop ? focus.y : cy(p.i), v: p.v }))
     const sh: Shape[] = stops.map((s, k) => ({ t: 'point', x: r3(s.x), y: r3(s.y), label: String(k + 1) }))
     for (let k = 0; k + 1 < stops.length; k++) sh.push({ t: 'arrow', x1: r3(stops[k].x), y1: r3(stops[k].y), x2: r3(stops[k + 1].x), y2: r3(stops[k + 1].y) })
     add({ id: 'gaze-path', layer: 'gaze', certainty: 'estimate', score: 0.9,
       result: `最初に目が向かいやすいのは${stops[0].x < 0.4 ? '左' : stops[0].x > 0.6 ? '右' : '中央'}${stops[0].y < 0.4 ? '上' : stops[0].y > 0.6 ? '下' : ''}の①で、${stops.length > 1 ? `そこから${stops.slice(1).map((_, k) => ['②', '③', '④'][k]).join('→')}へと視線が移ると推定されます。` : '他に強く目を引く場所は少なく、視線は①に集中しやすい画面です。'}${lightIsTop ? '①は画面内の強い光源で、主役より先に目が向かう可能性があります。' : ''}実際の人の視線を計測したものではなく、明暗・色・輪郭の差から推定した経路です。`,
       evidence: `注目度の上位：${stops.map((s, k) => `${k + 1}（${pct(s.x)}, ${pct(s.y)}・${s.v.toFixed(2)}）`).join('／')}`, shapes: sh })
-    if (base.focalContrast > 1.2) add({ id: 'gaze-contrast', layer: 'gaze', certainty: base.focalContrast > 1.5 ? 'high' : 'estimate', score: Math.min(1, base.focalContrast / 2),
-      result: `目を引く場所の明暗差が画面平均の約${base.focalContrast.toFixed(1)}倍あり、明暗のコントラストで視線を集めています。`,
-      evidence: `注目点周辺の輝度の標準偏差／画面全体の標準偏差 = ${base.focalContrast.toFixed(2)}`, shapes: [focusShape] })
+    if (focalContrast > 1.2) add({ id: 'gaze-contrast', layer: 'gaze', certainty: focalContrast > 1.5 ? 'high' : 'estimate', score: Math.min(1, focalContrast / 2),
+      result: `目を引く場所の明暗差が画面平均の約${focalContrast.toFixed(1)}倍あり、明暗のコントラストで視線を集めています。`,
+      evidence: `注目点周辺の輝度の標準偏差／画面全体の標準偏差 = ${focalContrast.toFixed(2)}`, shapes: [focusShape] })
     let sIn = 0, sInN = 0, sOut = 0, sOutN = 0
     for (let i = 0; i < C; i++) { if (inBox(i)) { sIn += cellS[i]; sInN++ } else { sOut += cellS[i]; sOutN++ } }
     sIn /= Math.max(1, sInN); sOut /= Math.max(1, sOutN)
@@ -690,41 +716,47 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
       evidence: `四隅の平均輝度 ${cMean.toFixed(2)}／中央 ${cen.toFixed(2)}、中心からの距離別の明るさ ${rm.map((v) => v.toFixed(2)).join('→')}`, shapes: [{ t: 'circle', x: 0.5, y: 0.5, r: 0.55, label: '明るい中央' }] })
 
     // 魚眼：周辺部の輪郭が中心を囲む円弧の向きに並ぶ（直線が曲がる）
+    // 主役（アバター）の髪・顔の丸い輪郭は数えない
     let tang = 0, tot = 0, tangAll = 0, totAll = 0, totN = 0
+    const qT = [0, 0, 0, 0], qN = [0, 0, 0, 0]
     for (let y = 2; y < h - 2; y += 1) for (let x = 2; x < w - 2; x += 1) {
       const i = y * w + x
       if (mag[i] < 0.3) continue
       const dx = x - ccx, dy = y - ccy, r = Math.hypot(dx, dy) / hd
-      if (r < 0.45) continue
+      if (r < 0.45 || est.inRegion(x, y) || nearSubject(x, y)) continue
       const alpha = Math.atan2(dy, dx), phiG = Math.atan2(gyA[i], gxA[i])
       let diff = Math.abs(((phiG - alpha) % Math.PI + Math.PI) % Math.PI); diff = Math.min(diff, Math.PI - diff)
       // cos(2·差)：輪郭が中心を囲む向き=+1、中心へ向かう向き=-1、縦横の線を斜め方向から見ると 0
       const tv = Math.cos(2 * diff) * mag[i]
       totAll += mag[i]; tangAll += tv
-      if (Math.abs(Math.sin(2 * alpha)) > 0.7) { tot += mag[i]; tang += tv; totN++ }
+      if (Math.abs(Math.sin(2 * alpha)) > 0.7) { tot += mag[i]; tang += tv; totN++; const q = (dx > 0 ? 1 : 0) + (dy > 0 ? 2 : 0); qT[q] += tv; qN[q] += mag[i] }
     }
+    // 魚眼なら四隅の方向のどこでも線が曲がる。3方向以上で中心を囲む向きにそろっていること
+    const qOk = qT.filter((t, k) => qN[k] > 0 && t / qN[k] > 0.12).length >= 3
     const tangFrac = tot ? tang / tot : 0, tangAllFrac = totAll ? tangAll / totAll : 0
     if (circular) add({ id: 'fx-fisheye', layer: 'fx', certainty: 'high', score: 1, result: '画面の四隅が黒く、円形に写った画像です。円周魚眼、または画像処理による円形の魚眼風表現が使われている可能性が高いです（実際の機材やギミックは画像からは判断できません）。', evidence: `四隅の平均輝度 ${cs.map((c) => c.m.toFixed(2)).join('・')}`, shapes: [{ t: 'circle', x: 0.5, y: 0.5, r: 0.5, label: '写っている円' }] })
-    else if (totN > 250 && tangFrac > 0.22) add({ id: 'fx-fisheye', layer: 'fx', certainty: 'estimate', score: Math.min(1, tangFrac),
+    else if (totN > 250 && tangFrac > 0.22 && qOk && shot !== 'close') add({ id: 'fx-fisheye', layer: 'fx', certainty: 'estimate', score: Math.min(1, tangFrac),
       result: '画面の周辺で線が中心を囲むように曲がって見えます。魚眼レンズ、または画像処理による魚眼風の歪曲表現が使われている可能性があります。',
       evidence: `周辺部（斜め方向）の輪郭が中心を囲む向きにそろう度合い ${tangFrac.toFixed(2)}（通常の写真では 0 前後、中心へ向かう線が多いと負）`, shapes: [{ t: 'circle', x: 0.5, y: 0.5, r: 0.42, label: '歪みが出やすい周辺部' }] })
+    if (!circular && shot === 'close') unknown.push({ id: 'fx-fisheye-close', why: '主役が画面の大部分を占める寄りの写真のため、髪や顔の丸い輪郭と区別できず、魚眼（周辺の歪み）かどうかは判断していません。背景の直線が曲がっているかを目で確認してください。' })
     // パノラマ
     if (aspect >= 2.2 || aspect <= 1 / 2.2) add({ id: 'fx-panorama', layer: 'fx', certainty: 'high', score: 1, result: `画面比率が約${(aspect >= 1 ? aspect : 1 / aspect).toFixed(1)}:1 の非常に${aspect >= 1 ? '横' : '縦'}長の画像です。パノラマ撮影、または大きなトリミングの可能性があります（どちらかは画像だけでは判断できません）。`, evidence: `画像サイズ ${w}×${h}（分析用に縮小）`, shapes: [] })
     // リトルプラネット：正方形に近く、全方向で輪郭が同心円状
-    if (aspect > 0.8 && aspect < 1.25 && totN > 300 && tangAllFrac > 0.45 && tangFrac > 0.45) add({ id: 'fx-littleplanet', layer: 'fx', certainty: 'estimate', score: tangAllFrac,
+    if (aspect > 0.8 && aspect < 1.25 && totN > 300 && tangAllFrac > 0.45 && tangFrac > 0.45 && qOk) add({ id: 'fx-littleplanet', layer: 'fx', certainty: 'estimate', score: tangAllFrac,
       result: '正方形に近い画面で、周辺の輪郭が全方向に同心円状に並んでいます。リトルプラネット（360°画像を小さな惑星のように変換した表現）に近い特徴です。',
       evidence: `全方向の周辺部で輪郭が中心を囲む向きにそろう度合い ${tangAllFrac.toFixed(2)}`, shapes: [{ t: 'circle', x: 0.5, y: 0.5, r: 0.3 }] })
     // ティルトシフト：中央の帯だけ横いっぱいにシャープ
     const bandSharp = (y0: number, y1: number, x0 = 0, x1 = 1) => { const a = cellSharp.filter((v, i) => v !== null && cy(i) >= y0 && cy(i) < y1 && cx(i) >= x0 && cx(i) < x1) as number[]; return a.length >= 3 ? median(a) : null }
     const sTop = bandSharp(0, 0.25), sMid = bandSharp(0.38, 0.62), sBot = bandSharp(0.75, 1)
     const midL = bandSharp(0.38, 0.62, 0, 0.33), midR = bandSharp(0.38, 0.62, 0.67, 1)
-    Object.assign(debugInfo, { sTop, sMid, sBot, midL, midR, tangFrac, tangAllFrac, totN })
+    Object.assign(debugInfo, { sTop, sMid, sBot, midL, midR, tangFrac, tangAllFrac, totN, q0: qN[0] ? qT[0] / qN[0] : 0, q1: qN[1] ? qT[1] / qN[1] : 0, q2: qN[2] ? qT[2] / qN[2] : 0, q3: qN[3] ? qT[3] / qN[3] : 0 })
     if (sTop !== null && sBot !== null && sMid !== null && midL !== null && midR !== null && sMid > 0.3 && sMid > sTop * 1.6 + 0.05 && sMid > sBot * 1.6 + 0.05 && midL > sMid * 0.65 && midR > sMid * 0.65) add({ id: 'fx-tiltshift', layer: 'fx', certainty: 'estimate', score: Math.min(1, (sMid - Math.max(sTop, sBot)) * 2),
       result: '画面中央の横帯だけが左右いっぱいにシャープで、上下がぼけています。ティルトシフト（ミニチュア風）の表現に近い特徴です。',
       evidence: `シャープさ（0〜1）：上 ${sTop.toFixed(2)}・中央 ${sMid.toFixed(2)}・下 ${sBot.toFixed(2)}`, shapes: [{ t: 'rect', x: 0, y: 0.38, w: 1, h: 0.24, label: 'ピントの合った帯' }] })
     // グロー・ブルーム／光源の写り込み
     const clip = new Float32Array(N); let clipN = 0
-    for (let i = 0; i < N; i++) if (Y[i] >= 0.96) { clip[i] = 1; clipN++ }
+    // 主役の領域の中の白飛び（瞳のハイライト・白い服など）は光源として扱わない
+    for (let i = 0; i < N; i++) if (Y[i] >= 0.96 && !est.inRegion(i % w, Math.floor(i / w))) { clip[i] = 1; clipN++ }
     if (clipN > N * 0.0008 && clipN < N * 0.15) {
       const near = boxBlur(clip, w, h, 3), farB = boxBlur(clip, w, h, 12)
       let ringL = 0, ringG = 0, ringN = 0, cxs = 0, cys = 0
@@ -789,6 +821,9 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
     for (let k = 0; k < rg.length; k++) { rg[k] /= rgn[k] || 1; re[k] /= rgn[k] || 1 }
     // 行ごとの平均を引き、上下方向のなだらかな明るさの変化（空のグラデーションなど）で一致しないようにする
     for (let y = 0; y < RGH; y++) { let m = 0, me = 0; for (let x = 0; x < RGW; x++) { m += rg[y * RGW + x]; me += re[y * RGW + x] } m /= RGW; me /= RGW; for (let x = 0; x < RGW; x++) { rg[y * RGW + x] -= m; re[y * RGW + x] -= me } }
+    // 列ごとの平均も引く：縦に長い物（立っている人物・柱・木）は、上下で同じ列が明るい／暗いだけで一致してしまうため。
+    // 映り込みなら、列の中の上下の並び（建物の上端・人物の頭と足など）が反転して一致する
+    for (let x = 0; x < RGW; x++) { let m = 0; for (let y = 0; y < RGH; y++) m += rg[y * RGW + x]; m /= RGH; for (let y = 0; y < RGH; y++) rg[y * RGW + x] -= m }
     // 上下だけでなく左右にも対称な画像（放射状・格子など）は、映り込みではなく対称な構図とみなす
     const LA: number[] = [], LB: number[] = []
     for (let y = 0; y < RGH; y++) for (let x = 0; x < RGW / 2; x++) { LA.push(re[y * RGW + x]); LB.push(re[y * RGW + RGW - 1 - x]) }
@@ -841,7 +876,7 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
       result: `主役の周辺に細部（輪郭）が集まり、周囲は情報が少なめです（密度の差 約${dens.toFixed(1)}倍）。密度のコントロールで主役を目立たせています。`,
       evidence: '主役の領域と周囲の、セルごとの平均エッジ強度の比', shapes: [{ t: 'cells', mask: cellG.map((g) => (g > meanG * 1.4 ? '1' : '0')).join(''), label: '情報が密な部分' }] })
     const second = (() => { const o = [...sal].map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v); return o.find((p) => Math.hypot((p.i % GW) - (pk % GW), Math.floor(p.i / GW) - Math.floor(pk / GW)) > 5)?.v ?? 0 })()
-    if (second < 0.65 && base.focalContrast > 1.05) add({ id: 'il-focal', layer: 'illust', certainty: second < 0.45 ? 'high' : 'estimate', score: 1 - second,
+    if (second < 0.65 && focalContrast > 1.05) add({ id: 'il-focal', layer: 'illust', certainty: second < 0.45 ? 'high' : 'estimate', score: 1 - second,
       result: '目を引く場所が1か所にはっきり決まっており、フォーカルポイント（画面の焦点）が明確です。2番目に目立つ場所とは十分な差があります。',
       evidence: `2番目に目立つ場所の注目度 ${second.toFixed(2)}（最大 1.00）`, shapes: [focusShape] })
     // 画面の流れ（ラインオブアクション）：主役の領域の主な輪郭の向き
