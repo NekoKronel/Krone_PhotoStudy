@@ -77,7 +77,7 @@ export const glossaryB: Term[] = [
   { id: 'teal-orange', name: 'ティール＆オレンジ', en: 'Teal and orange', category: '編集', short: '影を青緑、肌や光をオレンジ寄りにする定番の映画的配色。', beginner: '補色関係で人物が背景から浮き立ちます。やりすぎると不自然になるので控えめが基本です。', example: '「夜景をティール＆オレンジに」', techniqueId: 'color-grading' },
 
   // ---------- VRChat ----------
-  { id: 'vrc-camera', name: 'VRChatカメラ', en: 'VRChat Camera', category: 'VRChat', short: 'VRChatに標準搭載されている撮影用カメラ。', beginner: 'メニューから起動して写真や動画用の視点を作れます。細かな機能や配置はアップデートで変わるため、公式Wikiで最新情報を確認しましょう。', example: '「クイックメニューからカメラを出した」', techniqueId: 'vrc-camera-basics' },
+  { id: 'vrc-camera', name: 'VRChatカメラ', en: 'VRChat Camera', category: 'VRChat', short: 'VRChatに標準搭載されている撮影用カメラ。', beginner: 'ゲーム内で起動して、写真や動画用の視点を作れます。起動方法や機能の配置はアップデートで変わるため、公式Wikiで最新情報を確認しましょう。', example: '「カメラを出して、友人との記念写真を撮った」', techniqueId: 'vrc-camera-basics' },
   { id: 'vrc-zoom', name: 'ズーム（VRChat）', en: 'Zoom', category: 'VRChat', short: 'カメラの画角を変える操作。', beginner: '現実のズームレンズと同様に、画角を狭くすると望遠的、広くすると広角的になります。', example: '「ズームして離れた位置から撮った」', related: ['fov'], techniqueId: 'vrc-camera-basics' },
   { id: 'vrc-focus', name: 'フォーカス／被写界深度（VRChat）', en: 'Focus / Depth of field', category: 'VRChat', short: 'VRChatカメラのピント位置とボケを調整する機能。', beginner: '画像処理で擬似的にボケを作る仕組みのため、現実のレンズとはボケ方や破綻の出方が異なります。', example: '「背景をボカしてアバターを浮かせた」', techniqueId: 'vrc-focus-dof' },
   { id: 'vrc-grid', name: 'グリッド（VRChat）', en: 'Grid', category: 'VRChat', short: '画面に構図用の補助線を表示する機能。', beginner: '三分割線などを表示して構図を確認できます。', example: '「グリッドを出して交点に目を合わせた」', techniqueId: 'vrc-camera-basics' },
@@ -85,7 +85,7 @@ export const glossaryB: Term[] = [
   { id: 'vrc-dolly', name: 'カメラドリー', en: 'Camera dolly', category: 'VRChat', short: 'あらかじめ設定した経路に沿ってカメラを動かす機能。', beginner: '映像撮影で、なめらかで再現性のあるカメラ移動を作るための機能です。', example: '「ドリーでゆっくり寄る映像を撮った」', techniqueId: 'vrc-drone-dolly' },
   { id: 'vrc-stream', name: 'ストリームカメラ', en: 'Stream camera', category: 'VRChat', short: 'カメラの映像をデスクトップ画面へ出力するモード。', beginner: '配信や画面録画で、カメラ視点の映像を使うためのモードです。動画撮影の基本になります。', example: '「ストリームモードで録画した」', techniqueId: 'vrc-drone-dolly' },
   { id: 'vrc-screenshot-folder', name: '写真の保存先（VRChat）', en: 'Picture output folder', category: 'VRChat', short: '撮影した画像が保存されるフォルダ。', beginner: 'Windowsでは通常「ピクチャ」フォルダ内のVRChatフォルダに保存されます。設定ファイルで変更できます。', example: '「保存先を外付けドライブに変更」', techniqueId: 'vrc-resolution-save' },
-  { id: 'vrc-config', name: 'config.json（VRChat設定ファイル）', en: 'Configuration file', category: 'VRChat', short: 'VRChatの詳細設定を記述するファイル。', beginner: '撮影解像度や保存先など、メニューにない設定を変更できます。記述ミスは不具合の原因になるので公式ドキュメントを参照します。', example: '「config.jsonで写真の解像度を変えた」', techniqueId: 'vrc-resolution-save' },
+  { id: 'vrc-config', name: 'config.json（VRChat設定ファイル）', en: 'Configuration file', category: 'VRChat', short: 'VRChatの詳細設定を記述するファイル。', beginner: '撮影解像度や保存先など、ゲーム内では変更できない設定を変更できます。記述ミスは不具合の原因になるので公式ドキュメントを参照します。', example: '「config.jsonで写真の解像度を変えた」', techniqueId: 'vrc-resolution-save' },
   { id: 'mirror', name: 'ミラー', en: 'Mirror', category: 'VRChat', short: 'ワールドに設置された鏡。自分のアバターを確認できる。', beginner: '撮影前にポーズや表情、衣装の乱れを確認するのに便利です。', example: '「ミラーでポーズを確認してから撮影」' },
   { id: 'world-lighting', name: 'ワールドライティング', en: 'World lighting', category: 'VRChat', short: 'ワールド制作者が設定した光の環境。', beginner: 'VRChatでは光源を自由に追加できないことが多いので、「ワールドの光をどう使うか」が撮影の鍵になります。光の良い場所を探すことがライティングです。', example: '「窓際のライトが良い位置を探した」', techniqueId: 'light-direction' },
 
