@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { categories, categoryById, techniques } from '../data'
@@ -69,10 +70,10 @@ export default function Encyclopedia() {
       <p className="muted">{list.length}件の技法</p>
       <div className="tech-grid">
         {list.map((t) => (
-          <div key={t.id} className={`tech-card ${done[t.id] ? 'done' : ''}`}>
+          <div key={t.id} className={`tech-card ${done[t.id] ? 'done' : ''}`} style={{ '--c': categoryById[t.category].color } as React.CSSProperties}>
             <span className="tech-card-top">
               <DifficultyChip d={t.difficulty} />
-              <span className="chip small">{categoryById[t.category].short}</span>
+              <span className="chip small cat-chip"><Icon name={categoryById[t.category].icon} size={12} />{categoryById[t.category].short}</span>
               <button type="button" className={`star ${favs.includes(t.id) ? 'on' : ''}`} aria-pressed={favs.includes(t.id)} aria-label="お気に入り" onClick={() => toggleFavTechnique(t.id)}>{favs.includes(t.id) ? '★' : '☆'}</button>
             </span>
             <Link to={`/technique/${t.id}`} className="stretched"><strong>{t.name}</strong></Link>

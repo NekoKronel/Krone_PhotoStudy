@@ -426,3 +426,50 @@ textarea { font: inherit; color: var(--text); background: var(--surface); border
 .spark { display: block; }
 .msg-ok { color: var(--ok); font-weight: 700; }
 .msg-ng { color: var(--ng); font-weight: 700; }
+
+/* ---------- 導線・色・アイコン ---------- */
+.icon { flex-shrink: 0; }
+.nav-home { margin-bottom: .4rem; }
+.sidebar .nav-home, .sidebar a { gap: .55rem; }
+.nav-group { margin-top: .6rem; }
+.nav-group .nav-head { display: flex; align-items: center; gap: .45rem; margin: .8rem .7rem .25rem; color: var(--g, var(--muted)); }
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--g); }
+.nav-group a .icon { color: var(--g); }
+.sidebar .nav-group a.active { background: var(--g); color: #fff; }
+.sidebar .nav-group a.active .icon { color: #fff; }
+.nav-cat-group summary { cursor: pointer; list-style: none; }
+.nav-cat-group summary::before { content: '▸'; margin-right: .3rem; }
+.nav-cat-group[open] summary::before { content: '▾'; }
+.nav-cats a.active { background: var(--c) !important; color: #fff !important; }
+.cat-badge { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: color-mix(in srgb, var(--c, var(--brand-2)) 16%, transparent); color: var(--c, var(--brand-2)); flex-shrink: 0; }
+.cat-badge.sm { width: 22px; height: 22px; border-radius: 6px; }
+.cat-badge.lg { width: 48px; height: 48px; border-radius: 12px; }
+.nav-cats a.active .cat-badge { background: rgba(255,255,255,.25); color: #fff; }
+.cat-title { display: flex; align-items: center; gap: .7rem; }
+.cat-card { border-top: 4px solid var(--c, var(--line)); }
+.cat-card:hover { border-color: var(--c); border-top-width: 4px; }
+.tech-card { border-top: 3px solid var(--c, var(--line)); }
+.tech-card.done { border-left: 4px solid var(--ok); }
+.cat-chip { color: var(--c, var(--text)); border-color: color-mix(in srgb, var(--c, var(--line)) 45%, transparent); background: color-mix(in srgb, var(--c, transparent) 10%, var(--surface)); gap: .3em; }
+.game-card { border-top: 4px solid var(--c, var(--line)); }
+.game-top { display: flex; align-items: center; gap: .5rem; }
+.tech-page .tech-head { border-left: 5px solid var(--c); padding-left: .9rem; }
+.tech-page .tsec h2 { border-left: 4px solid var(--c); padding-left: .55rem; }
+.page > h1 { position: relative; padding-bottom: .35rem; }
+.page > h1::after { content: ''; position: absolute; left: 0; bottom: 0; width: 56px; height: 4px; border-radius: 2px; background: var(--g, var(--accent)); }
+.journey { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; margin: .5rem 0 1.5rem; }
+@media (max-width: 1100px) { .journey { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .journey { grid-template-columns: 1fr; } }
+.journey-card { background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--g); border-radius: var(--radius); padding: .9rem 1rem; box-shadow: var(--shadow); }
+.journey-head { display: flex; gap: .6rem; align-items: center; }
+.journey-head strong { display: block; font-size: 1.1rem; }
+.journey-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: color-mix(in srgb, var(--g) 16%, transparent); color: var(--g); }
+.journey-step { display: block; font-size: .7rem; font-weight: 800; letter-spacing: .08em; color: var(--g); }
+.journey-card ul { list-style: none; padding: 0; margin: .4rem 0 0; display: grid; gap: .3rem; }
+.journey-card a { display: flex; gap: .55rem; align-items: flex-start; padding: .45rem .55rem; border-radius: 8px; text-decoration: none; color: var(--text); }
+.journey-card a:hover { background: color-mix(in srgb, var(--g) 10%, transparent); color: var(--text); }
+.journey-card a .icon { color: var(--g); margin-top: .2rem; }
+.j-label { display: block; font-weight: 700; font-size: .92rem; line-height: 1.4; }
+.j-desc { display: block; font-size: .78rem; color: var(--muted); line-height: 1.4; }
+.random-btn { margin-left: auto; border: 1px dashed var(--accent) !important; background: color-mix(in srgb, var(--accent) 10%, var(--surface)) !important; color: var(--text); font-weight: 700; }
+.random-btn:hover { background: color-mix(in srgb, var(--accent) 22%, var(--surface)) !important; }

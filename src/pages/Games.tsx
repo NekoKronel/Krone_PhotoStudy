@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { games } from '../data'
+import { categoryById, games, techniqueById } from '../data'
+import { Icon } from '../components/Icon'
 import { useStore } from '../lib/store'
 
 export default function Games() {
@@ -11,9 +12,10 @@ export default function Games() {
       <div className="game-grid">
         {games.map((g) => {
           const r = rec[g.id]
+          const cat = categoryById[techniqueById[g.relatedTechniques[0]].category]
           const inner = (
             <>
-              <span className="eyebrow">GAME {String(g.no).padStart(2, '0')}</span>
+              <span className="game-top"><span className="cat-badge"><Icon name={cat.icon} size={20} /></span><span className="eyebrow">GAME {String(g.no).padStart(2, '0')}</span><span className="chip small cat-chip">{cat.short}</span></span>
               <strong>{g.title}</strong>
               <span className="muted">{g.summary}</span>
               {g.implemented
@@ -22,8 +24,8 @@ export default function Games() {
             </>
           )
           return g.implemented
-            ? <Link key={g.id} to={`/games/${g.id}`} className="game-card">{inner}</Link>
-            : <div key={g.id} className="game-card disabled" aria-disabled>{inner}</div>
+            ? <Link key={g.id} to={`/games/${g.id}`} className="game-card" style={{ '--c': cat.color } as React.CSSProperties}>{inner}</Link>
+            : <div key={g.id} className="game-card disabled" style={{ '--c': cat.color } as React.CSSProperties} aria-disabled>{inner}</div>
         })}
       </div>
     </div>

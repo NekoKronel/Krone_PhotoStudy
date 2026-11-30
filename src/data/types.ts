@@ -23,7 +23,8 @@ export interface Category {
   order: number
   title: string
   short: string
-  icon: string // 絵文字ではなく簡易グリフ
+  icon: string // components/Icon.tsx のアイコン名
+  color: string // カテゴリの識別色
   intro: string
   /** 写真とイラスト／VRChatとの関係など、カテゴリ全体の導入解説（段落配列） */
   overview: string[]

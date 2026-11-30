@@ -4,7 +4,7 @@ const t = (label: string, techniqueId?: string, termId?: string) => ({ label, te
 
 export const categories: Category[] = [
   {
-    id: 'photo-basics', order: 1, title: '写真撮影の基礎', short: '基礎', icon: '◎',
+    id: 'photo-basics', order: 1, title: '写真撮影の基礎', short: '基礎', icon: 'camera', color: '#3b82c4',
     intro: '露出・ピント・光の基本。すべての撮影の土台になる知識です。',
     overview: [
       '写真は「光を記録する」ことです。どれだけの光を（露出）、どこにピントを合わせて（フォーカス・被写界深度）、どんな色の光で（ホワイトバランス）記録するかが、写真の基本的な性質を決めます。',
@@ -19,7 +19,7 @@ export const categories: Category[] = [
     relatedGames: ['g03'], referenceIds: ['cambridge', 'adobe-photo', 'nikon-college'],
   },
   {
-    id: 'photo-composition', order: 2, title: '写真の構図・画面設計', short: '構図', icon: '▦',
+    id: 'photo-composition', order: 2, title: '写真の構図・画面設計', short: '構図', icon: 'thirds', color: '#e07a2e',
     intro: '何をどこに置くか。視線を導き、感情を伝える画面の設計。',
     overview: [
       '構図は「正解のルール」ではなく、「伝えたい印象を作るための道具」です。三分割は自然さ、日の丸は強さ、対角線は動き、シンメトリーは静けさ、ネガティブスペースは余韻、と、それぞれ得意な表現があります。',
@@ -33,7 +33,7 @@ export const categories: Category[] = [
     relatedGames: ['g01', 'g06', 'g07'], referenceIds: ['adobe-photo', 'nikon-college'],
   },
   {
-    id: 'illust-composition', order: 3, title: 'イラストの構図・画面設計', short: 'イラスト構図', icon: '✎',
+    id: 'illust-composition', order: 3, title: 'イラストの構図・画面設計', short: 'イラスト構図', icon: 'pen', color: '#a05cc0',
     intro: 'イラストやコンセプトアートの画面設計を、写真に応用する。',
     overview: [
       'イラストは画面のすべてを作者が決められるため、「なぜそこに置くのか」の理論が非常に発達しています。写真は「現実（ワールド）から選ぶ」、イラストは「ゼロから作る」という違いはありますが、見る人の目の動き方は同じです。',
@@ -47,7 +47,7 @@ export const categories: Category[] = [
     relatedGames: ['g09', 'g11', 'g08'], referenceIds: ['clip-tips', 'proko', 'ctrlpaint'],
   },
   {
-    id: 'camera-lens', order: 4, title: 'カメラ・レンズ・パース', short: 'カメラ', icon: '◫',
+    id: 'camera-lens', order: 4, title: 'カメラ・レンズ・パース', short: 'カメラ', icon: 'lens', color: '#1f9e94',
     intro: '画角・距離・高さで変わる見え方と、空間の遠近法。',
     overview: [
       '現実のレンズは焦点距離（mm）で画角が決まり、VRChatや3DCGでは主にズーム・視野角（FOV）で画角を決めます。仕組みは違いますが、「写る範囲」と「カメラと被写体の距離による遠近感」の考え方は共通です。',
@@ -60,7 +60,7 @@ export const categories: Category[] = [
     relatedGames: ['g02', 'g13'], referenceIds: ['cambridge', 'clip-tips'],
   },
   {
-    id: 'posing', order: 5, title: 'キャラクター・ポージング', short: 'ポーズ', icon: '✦',
+    id: 'posing', order: 5, title: 'キャラクター・ポージング', short: 'ポーズ', icon: 'person', color: '#d9507a',
     intro: 'アバターの魅力を引き出すポーズ・顔の向き・手・シルエット。',
     overview: [
       'ポーズの良し悪しは「正解・不正解」ではなく、「撮影のテーマに合っているか」で判断します。元気な写真には開いたポーズ、切ない写真には閉じたポーズ、かっこいい写真には力強いライン、というように、感情とポーズを結びつけて考えましょう。',
@@ -73,7 +73,7 @@ export const categories: Category[] = [
     relatedGames: ['g05', 'g09', 'g12'], referenceIds: ['proko', 'clip-tips'],
   },
   {
-    id: 'lighting', order: 6, title: 'ライティング・光と影', short: 'ライティング', icon: '☀',
+    id: 'lighting', order: 6, title: 'ライティング・光と影', short: 'ライティング', icon: 'sun', color: '#d9a014',
     intro: '光の方向・強さ・硬さ・色。写真の雰囲気の大半を決める要素。',
     overview: [
       '写真は光の芸術です。同じアバター・同じ構図でも、光の方向・強さ・硬さが変わるだけで、明るく爽やかな写真にも、暗くドラマチックな写真にもなります。',
@@ -87,7 +87,7 @@ export const categories: Category[] = [
     relatedGames: ['g03', 'g11'], referenceIds: ['strobist', 'cambridge', 'ctrlpaint'],
   },
   {
-    id: 'color', order: 7, title: '色彩・カラーキー', short: '色彩', icon: '◐',
+    id: 'color', order: 7, title: '色彩・カラーキー', short: '色彩', icon: 'palette', color: '#d24a4a',
     intro: '色の三属性・配色・面積比・色彩設計で写真の世界観を統一する。',
     overview: [
       '色は感情を最も直接的に伝える要素です。ただし、色を「たくさん使う」ほど良くなるわけではありません。使う色を絞り、量に差をつけ、主役にアクセントを置くことで、まとまりと焦点のある写真になります。',
@@ -101,7 +101,7 @@ export const categories: Category[] = [
     relatedGames: ['g04', 'g10'], referenceIds: ['ctrlpaint', 'clip-tips'],
   },
   {
-    id: 'background', order: 8, title: '背景・空間デザイン', short: '背景', icon: '⛰',
+    id: 'background', order: 8, title: '背景・空間デザイン', short: '背景', icon: 'mountain', color: '#4f9a45',
     intro: '奥行き・スケール・物語。背景を「意味のある空間」にする。',
     overview: [
       '背景は主役を置く「舞台」です。良い背景は主役を引き立て、場所・時間・物語を語ります。悪い背景は主役と競い合い、情報で画面を散らかします。',
@@ -115,7 +115,7 @@ export const categories: Category[] = [
     relatedGames: ['g06', 'g13'], referenceIds: ['clip-tips'],
   },
   {
-    id: 'cinematic', order: 9, title: '映像・コンセプトアート的演出', short: '演出', icon: '▶',
+    id: 'cinematic', order: 9, title: '映像・コンセプトアート的演出', short: '演出', icon: 'film', color: '#6a5ad0',
     intro: '物語・ムード・映画的な画作りとカメラワーク。',
     overview: [
       'コンセプトアートや映画の制作現場では、撮影や作画の前に「どんな雰囲気で、何を伝えるか」を、ムードボード・カラーキー・絵コンテで設計します。これを写真に取り入れると、偶然ではなく意図して印象的な一枚を作れるようになります。',
@@ -129,7 +129,7 @@ export const categories: Category[] = [
     relatedGames: ['g08'], referenceIds: ['resolve', 'clip-tips'],
   },
   {
-    id: 'vrchat', order: 10, title: 'VRChat特有の撮影機能', short: 'VRChat', icon: '◈',
+    id: 'vrchat', order: 10, title: 'VRChat特有の撮影機能', short: 'VRChat', icon: 'vr', color: '#2c8fd6',
     intro: 'VRChat標準カメラの使い方と、VRChatならではの注意点。',
     overview: [
       '⚠ VRChatのカメラ機能はアップデートで頻繁に追加・変更されます。本サイトでは、各機能の「目的」と「撮影での使い方の考え方」を解説し、具体的なメニュー名・数値範囲・操作ボタンは断定していません。実際に操作する前に、必ず公式Wiki（VRChat Wiki – Camera）で最新の仕様を確認してください。',
@@ -143,7 +143,7 @@ export const categories: Category[] = [
     relatedGames: [], referenceIds: ['vrc-wiki-camera', 'vrc-creators', 'vrc-config'],
   },
   {
-    id: 'editing', order: 11, title: '画像編集・レタッチ', short: '編集', icon: '◧',
+    id: 'editing', order: 11, title: '画像編集・レタッチ', short: '編集', icon: 'sliders', color: '#8a6c50',
     intro: '撮った写真を整え、雰囲気を作り、仕上げる。',
     overview: [
       '編集は「ごまかし」ではなく、撮影の続きです。現実の写真家もフィルム時代から暗室で明るさや色を調整してきました。特にVRChatでは撮影時にコントロールできない要素（ホワイトバランス・露出など）が多いため、編集の役割が大きくなります。',
@@ -156,7 +156,7 @@ export const categories: Category[] = [
     relatedGames: [], referenceIds: ['lightroom', 'photoshop', 'resolve'],
   },
   {
-    id: 'project', order: 12, title: '総合的な作品制作', short: '作品制作', icon: '★',
+    id: 'project', order: 12, title: '総合的な作品制作', short: '作品制作', icon: 'star', color: '#c48a10',
     intro: '学んだ技法を組み合わせて、テーマのある作品を完成させる。',
     overview: [
       'ここまでの技法は、それぞれ単独でも効果がありますが、本当の力は「組み合わせ」で発揮されます。テーマを決め、そのテーマに奉仕する構図・光・色・ポーズ・背景を選び、編集で仕上げる――この一連の流れを、撮影課題を通して練習します。',

@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { Link } from 'react-router-dom'
 import { categories, recommendedPath, techniqueById } from '../data'
 import { useStore } from '../lib/store'
@@ -27,8 +28,8 @@ export default function Curriculum() {
         {categories.map((c) => {
           const p = categoryProgress(s, c.id)
           return (
-            <Link key={c.id} to={`/learn/${c.id}`} className="cat-card">
-              <span className="cat-icon big" aria-hidden>{c.icon}</span>
+            <Link key={c.id} to={`/learn/${c.id}`} className="cat-card" style={{ '--c': c.color } as React.CSSProperties}>
+              <span className="cat-badge"><Icon name={c.icon} size={22} /></span>
               <strong>{c.order}. {c.title}</strong>
               <span className="muted">{c.intro}</span>
               <ProgressBar pct={p.pct} label={`${p.done}/${p.total} 技法`} />

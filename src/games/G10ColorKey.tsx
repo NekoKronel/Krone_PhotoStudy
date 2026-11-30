@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { gameById } from '../data'
 import { Avatar } from '../components/figure'
-import { GameShell, ResultPanel, TaskTabs, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, randInt, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
 
 interface Key { skyH: number; skyS: number; light: number; lightH: number; shadowH: number; accentH: number; accent: boolean }
 const hd = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d }
@@ -70,6 +70,9 @@ export default function G10ColorKey() {
   const r = useRounds(tasks)
   const [k, setK] = useState<Key>({ skyH: 120, skyS: 50, light: 50, lightH: 120, shadowH: 120, accentH: 0, accent: false })
   const [script, setScript] = useState<Record<number, Key>>({})
+  useEffect(() => {
+    setK({ skyH: randInt(0, 359), skyS: randInt(20, 80), light: randInt(25, 75), lightH: randInt(0, 359), shadowH: randInt(0, 359), accentH: randInt(0, 359), accent: false })
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
   const record = useGameRecord('g10')
   const tol = level === 1 ? 1.4 : level === 2 ? 1 : 0.6
   const res = r.done ? r.task.judge(k, tol) : null
@@ -82,7 +85,7 @@ export default function G10ColorKey() {
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['物語の一場面を読み、その雰囲気に合う「カラーキー」（色と光の設計図）を作ります。', '空（ドミナント）・全体の明るさ・光の色・影の色・アクセントを調整します。プレビューは小さな場面として描かれます。', '判定すると、そのキーが下の「カラースクリプト」に並びます。4つ作ると、物語全体の色の流れが見えます。']}
       hints={['光の色と影の色は、色温度を逆にすると自然でメリハリが出ます（暖かい光→寒色の影）。', '明るさ（キー）は雰囲気を最も大きく左右します。まず明るさから決めましょう。']}>
-      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} />
+      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} onRandom={r.random} />
       <div className="card task-box"><h2>シーン：{r.task.title}</h2><p>{r.task.story}</p></div>
       <div className="stage-wrap">
         <div className="stage"><KeyScene k={k} id="main" /></div>
@@ -97,7 +100,7 @@ export default function G10ColorKey() {
           <div className="btn-row"><button type="button" className="btn" onClick={() => { r.submit(); setScript((s) => ({ ...s, [r.index]: k })); record(r.task.judge(k, tol).score) }}>判定する</button></div>
         </div>
       </div>
-      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onNext={() => r.next()} nextLabel="次のシーンへ" />}
+      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onReroll={r.reroll} onNext={() => r.next()} nextLabel="次のシーンへ" />}
       <section className="card">
         <h2>あなたのカラースクリプト</h2>
         <p className="muted small">判定したカラーキーがシーン順に並びます。並べて見ると、物語の感情の流れを色で設計できているか確認できます（このページを離れると消えます）。</p>

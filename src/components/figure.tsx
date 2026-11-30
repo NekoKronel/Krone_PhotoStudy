@@ -52,10 +52,33 @@ export function poseJoints(pose: Pose, x: number, y: number, h: number) {
   return { hip, neck, lSh: L1, rSh: R1, lHip: L2, rHip: R2, headC, lEl, lHa, rEl, rHa, lKn, lFt, rKn, rFt }
 }
 
+/** 目。小さな図でも読めるよう、白目＋黒目＋ハイライトで描き、顔の向き（facing）に寄せる */
+function Eyes({ cx, cy, h, facing }: { cx: number; cy: number; h: number; facing: number }) {
+  const ex = cx + facing * h * 0.022, ey = cy + h * 0.018
+  if (h < 34) {
+    const r = Math.max(0.9, h * 0.016)
+    return <g fill="#1d1a2a">{[-1, 1].map((k) => <circle key={k} cx={ex + k * h * 0.03} cy={ey} r={r} />)}</g>
+  }
+  return (
+    <g>
+      {[-1, 1].map((k) => {
+        const x0 = ex + k * h * 0.031
+        return (
+          <g key={k}>
+            <ellipse cx={x0} cy={ey} rx={h * 0.017} ry={h * 0.022} fill="#ffffff" stroke="#2a2238" strokeWidth={h * 0.004} />
+            <ellipse cx={x0 + facing * h * 0.005} cy={ey + h * 0.003} rx={h * 0.011} ry={h * 0.016} fill="#3a2a5a" />
+            <circle cx={x0 + facing * h * 0.005 - h * 0.004} cy={ey - h * 0.005} r={h * 0.004} fill="#ffffff" />
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
 export function PoseFigure({
-  pose, x, y, h, fill = '#e8d3c4', cloth = '#5a6fa8', hair = '#3a3046', silhouette = false, showLine = false,
+  pose, x, y, h, fill = '#e8d3c4', cloth = '#5a6fa8', hair = '#3a3046', silhouette = false, showLine = false, facing = 0,
 }: {
-  pose: Pose; x: number; y: number; h: number; fill?: string; cloth?: string; hair?: string; silhouette?: boolean; showLine?: boolean
+  pose: Pose; x: number; y: number; h: number; fill?: string; cloth?: string; hair?: string; silhouette?: boolean; showLine?: boolean; facing?: number
 }) {
   const j = poseJoints(pose, x, y, h)
   const c = silhouette ? '#111' : cloth
@@ -87,6 +110,7 @@ export function PoseFigure({
       <path d={`M${j.headC[0] - h * 0.08},${j.headC[1] + h * 0.02} Q${j.headC[0]},${j.headC[1] - h * 0.13} ${j.headC[0] + h * 0.08},${j.headC[1] + h * 0.02} L${j.headC[0] + h * 0.085},${j.headC[1] + h * 0.09} L${j.headC[0] + h * 0.05},${j.headC[1] - h * 0.01} L${j.headC[0] - h * 0.05},${j.headC[1] - h * 0.01} L${j.headC[0] - h * 0.085},${j.headC[1] + h * 0.09} Z`} fill={hr} />
       {/* 耳（アバターらしい特徴としてシルエットに出る） */}
       <path d={`M${j.headC[0] - h * 0.06},${j.headC[1] - h * 0.04} l${-h * 0.03},${-h * 0.09} l${h * 0.06},${h * 0.05} Z M${j.headC[0] + h * 0.06},${j.headC[1] - h * 0.04} l${h * 0.03},${-h * 0.09} l${-h * 0.06},${h * 0.05} Z`} fill={hr} />
+      {!silhouette && <Eyes cx={j.headC[0]} cy={j.headC[1]} h={h} facing={facing} />}
       {showLine && <path d={loa} fill="none" stroke="#ff5a5a" strokeWidth={h * 0.012} strokeDasharray={`${h * 0.03} ${h * 0.02}`} />}
     </g>
   )
@@ -95,20 +119,7 @@ export function PoseFigure({
 /** 簡易な立ち姿（構図図解用）。x,y は足元中心。facing で顔（目）の向きを示す */
 export function Avatar({ x, y, h, facing = 0, fill, cloth, hair, silhouette }: { x: number; y: number; h: number; facing?: -1 | 0 | 1; fill?: string; cloth?: string; hair?: string; silhouette?: boolean }) {
   const pose: Pose = { ...neutralPose, head: -facing * 8, torso: facing * 2 }
-  const hipY = y - h * 0.5
-  const j = poseJoints(pose, x, hipY, h)
-  const ex = j.headC[0] + facing * h * 0.03
-  return (
-    <g>
-      <PoseFigure pose={pose} x={x} y={hipY} h={h} fill={fill} cloth={cloth} hair={hair} silhouette={silhouette} />
-      {!silhouette && (
-        <g fill="#2a2a3a">
-          <ellipse cx={ex - h * 0.025} cy={j.headC[1] + h * 0.012} rx={h * 0.009} ry={h * 0.014} />
-          <ellipse cx={ex + h * 0.025} cy={j.headC[1] + h * 0.012} rx={h * 0.009} ry={h * 0.014} />
-        </g>
-      )}
-    </g>
-  )
+  return <PoseFigure pose={pose} x={x} y={y - h * 0.5} h={h} fill={fill} cloth={cloth} hair={hair} silhouette={silhouette} facing={facing} />
 }
 
 /** 顔の中心（目の高さ）の座標を返す：構図ゲームの判定用 */

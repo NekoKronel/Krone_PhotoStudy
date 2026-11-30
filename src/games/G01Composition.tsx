@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { gameById } from '../data'
 import { Avatar, PoseFigure, neutralPose } from '../components/figure'
-import { GameShell, ResultPanel, TaskTabs, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, clamp, pick, rand, useGameRecord, useRounds, type Check, type Level } from './common'
 import { useSvgDrag } from './useDrag'
 
 const W = 300, H = 200
@@ -9,9 +9,11 @@ const thirdsPts = [[100, 66.7], [200, 66.7], [100, 133.3], [200, 133.3]]
 
 interface S { x: number; y: number; h: number; facing: -1 | 1; rot: number }
 interface Task {
-  key: string; title: string; goal: string; bg: 'sea' | 'road' | 'fog' | 'field'; start: S; sizeCtrl?: boolean; rotCtrl?: boolean; facingCtrl?: boolean
-  judge: (s: S, tol: number) => { checks: Check[]; score: number; explain: ReactNode }
+  key: string; title: string; goal: string | ((v: V) => string); bg: 'sea' | 'road' | 'fog' | 'field'; start: S; sizeCtrl?: boolean; rotCtrl?: boolean; facingCtrl?: boolean
+  judge: (s: S, tol: number, v: V) => { checks: Check[]; score: number; explain: ReactNode }
 }
+/** 出題ごとに変わる要素：消失点の位置、対角線の向き */
+interface V { vpx: number; dir: 1 | -1 }
 
 const eye = (s: S) => ({ x: s.x, y: s.y - s.h * 0.9 })
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y)
@@ -77,10 +79,10 @@ const tasks: Task[] = [
   },
   {
     key: 'leading', title: '視線誘導（リーディングライン）', bg: 'road', sizeCtrl: true,
-    goal: '道の線が集まる「消失点」のそばにアバターを置き、線で視線を主役へ導きましょう。',
+    goal: (v) => `道の線が集まる「消失点」（今回は画面の${v.vpx < 130 ? '左寄り' : v.vpx > 170 ? '右寄り' : '中央付近'}）のそばにアバターを置き、線で視線を主役へ導きましょう。`,
     start: { x: 60, y: 190, h: 120, facing: 1, rot: 0 },
-    judge: (s, tol) => {
-      const vp = { x: 200, y: 92 }
+    judge: (s, tol, v) => {
+      const vp = { x: v.vpx, y: 92 }
       const feet = { x: s.x, y: s.y }
       const d = dist(feet, { x: vp.x, y: vp.y + 18 })
       const sizeOk = s.h < 70
@@ -97,13 +99,14 @@ const tasks: Task[] = [
   },
   {
     key: 'diagonal', title: '対角線構図', bg: 'field', rotCtrl: true,
-    goal: '寝そべったアバターを回転させ、体の軸を画面の対角線（左下→右上）に沿わせましょう。',
+    goal: (v) => `寝そべったアバターを回転させ、体の軸を画面の対角線（${v.dir === 1 ? '左下→右上' : '左上→右下'}）に沿わせましょう。`,
     start: { x: 150, y: 100, h: 150, facing: 1, rot: 0 },
-    judge: (s, tol) => {
-      const target = -33.7
+    judge: (s, tol, v) => {
+      const target = -33.7 * v.dir
       const dr = Math.abs(s.rot - target)
-      // 中心が対角線（y = 200 - x*2/3）にどれだけ近いか
-      const lineD = Math.abs(s.y - (200 - (s.x * 2) / 3)) / Math.hypot(1, 2 / 3)
+      // 中心が対角線にどれだけ近いか
+      const lineY = v.dir === 1 ? 200 - (s.x * 2) / 3 : (s.x * 2) / 3
+      const lineD = Math.abs(s.y - lineY) / Math.hypot(1, 2 / 3)
       const a = pts(dr, 4 * tol, 30 * tol)
       const b = pts(lineD, 6 * tol, 50 * tol)
       return {
@@ -112,13 +115,13 @@ const tasks: Task[] = [
           { label: '体が対角線の上にある', ok: b >= 60, detail: `対角線からのズレ約${Math.round(lineD)}px` },
         ],
         score: a * 0.55 + b * 0.45,
-        explain: <p>斜めの線は水平・垂直より動きを感じさせます。左下から右上へ上がる線は「上昇・前進」の印象を与えやすいとされます。中途半端な角度は「傾いたミス」に見えるので、はっきり対角線に合わせましょう。</p>,
+        explain: <p>斜めの線は水平・垂直より動きを感じさせます。左下から右上へ上がる線は「上昇・前進」、左上から右下へ下がる線は「下降・落下」の印象を与えやすいとされます。中途半端な角度は「傾いたミス」に見えるので、はっきり対角線に合わせましょう。</p>,
       }
     },
   },
 ]
 
-function Background({ bg }: { bg: Task['bg'] }) {
+function Background({ bg, vpx = 200 }: { bg: Task['bg']; vpx?: number }) {
   if (bg === 'sea') return (<>
     <defs><linearGradient id="g1sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8db6de" /><stop offset="1" stopColor="#f2e2cc" /></linearGradient></defs>
     <rect width={W} height={H} fill="url(#g1sky)" /><rect y={133.3} width={W} height={H - 133.3} fill="#5c87b0" />
@@ -129,9 +132,9 @@ function Background({ bg }: { bg: Task['bg'] }) {
   </>)
   if (bg === 'road') return (<>
     <rect width={W} height={H} fill="#f2c48d" /><rect y={92} width={W} height={108} fill="#8a7a66" />
-    <polygon points="70,200 300,200 206,92 194,92" fill="#a8977f" />
-    <line x1={70} y1={200} x2={194} y2={92} stroke="#eee" strokeWidth={3} /><line x1={300} y1={200} x2={206} y2={92} stroke="#eee" strokeWidth={3} />
-    {[0, 1, 2, 3, 4].map((i) => <line key={i} x1={200 - 60 * (1 - i * .2)} y1={200 - i * 24} x2={200 + 60 * (1 - i * .2)} y2={200 - i * 24} stroke="#6a5a48" strokeWidth={3 - i * .5} />)}
+    <polygon points={`${vpx - 130},200 ${vpx + 100},200 ${vpx + 6},92 ${vpx - 6},92`} fill="#a8977f" />
+    <line x1={vpx - 130} y1={200} x2={vpx - 6} y2={92} stroke="#eee" strokeWidth={3} /><line x1={vpx + 100} y1={200} x2={vpx + 6} y2={92} stroke="#eee" strokeWidth={3} />
+    {[0, 1, 2, 3, 4].map((i) => { const k = 1 - i * 0.2; const y = 200 - i * 24; const t = (200 - y) / 108; const lx = vpx - 130 + (124 * t), rx = vpx + 100 - 94 * t; return <line key={i} x1={lx + 4} y1={y - 2} x2={rx - 4} y2={y - 2} stroke="#6a5a48" strokeWidth={3 * k} /> })}
   </>)
   return (<>
     <rect width={W} height={H} fill="#a9cf8f" />
@@ -144,25 +147,31 @@ export default function G01Composition() {
   const [level, setLevel] = useState<Level>(1)
   const r = useRounds(tasks)
   const [s, setS] = useState<S>(tasks[0].start)
+  // 出題ごとのバリエーションとランダムな初期位置
+  const v = useMemo<V>(() => ({ vpx: Math.round(rand(95, 215)), dir: pick([1, -1] as const) }), [r.round])
+  useEffect(() => {
+    const st = r.task.start
+    setS({ ...st, x: Math.round(rand(50, 250)), facing: r.task.facingCtrl ? pick([1, -1] as const) : st.facing, h: r.task.sizeCtrl ? Math.round(rand(110, 210)) : st.h, rot: r.task.rotCtrl ? Math.round(rand(-60, 60)) : 0, y: r.task.rotCtrl ? Math.round(rand(70, 130)) : st.y })
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
   const record = useGameRecord('g01')
   const t = r.task
   const tol = level === 1 ? 1.5 : level === 2 ? 1 : 0.65
   const showGrid = level < 3
   const drag = useSvgDrag((x, y) => setS((p) => t.rotCtrl ? { ...p, x: clamp(x, 0, W), y: clamp(y, 0, H) } : { ...p, x: clamp(x, 0, W), y: clamp(y + p.h * 0.55, 20, H + p.h) }), W, H)
-  const res = r.done ? t.judge(s, tol) : null
+  const res = r.done ? t.judge(s, tol, v) : null
 
-  const go = (i: number) => { r.goto(i); setS(tasks[i % tasks.length].start) }
+  const go = (i: number) => r.goto(i)
 
   return (
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['アバターをドラッグ（スマホは指でスライド）して位置を動かします。', '課題によって「大きさ」「向き」「回転」も調整できます。', '「判定する」で得点と解説が表示されます。何度でも挑戦できます。', '「むずかしい」ではグリッド表示が消え、判定も厳しくなります。']}
       hints={['三分割の交点はグリッドの線が交わる4点です。', '人物は顔の向いている側に余白を取ると自然です。', '迷ったら一度「判定する」を押して、どこがズレているかを見てみましょう。']}>
-      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={go} />
-      <div className="card task-box"><h2>課題：{t.title}</h2><p>{t.goal}</p></div>
+      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={go} onRandom={r.random} />
+      <div className="card task-box"><h2>課題：{t.title}</h2><p>{typeof t.goal === 'function' ? t.goal(v) : t.goal}</p></div>
       <div className="stage-wrap">
         <div className="stage">
           <svg viewBox={`0 0 ${W} ${H}`}>
-            <Background bg={t.bg} />
+            <Background bg={t.bg} vpx={v.vpx} />
             <g {...drag} style={{ cursor: 'grab' }}>
               <rect width={W} height={H} fill="transparent" />
               {t.rotCtrl
@@ -172,7 +181,7 @@ export default function G01Composition() {
             {showGrid && (
               <g stroke="rgba(255,255,255,.85)" strokeDasharray="4 3" pointerEvents="none">
                 <line x1={100} y1={0} x2={100} y2={H} /><line x1={200} y1={0} x2={200} y2={H} /><line x1={0} y1={66.7} x2={W} y2={66.7} /><line x1={0} y1={133.3} x2={W} y2={133.3} />
-                {t.key === 'diagonal' && <line x1={0} y1={H} x2={W} y2={0} stroke="#ff5a5a" />}
+                {t.key === 'diagonal' && (v.dir === 1 ? <line x1={0} y1={H} x2={W} y2={0} stroke="#ff5a5a" /> : <line x1={0} y1={0} x2={W} y2={H} stroke="#ff5a5a" />)}
               </g>
             )}
             {!t.rotCtrl && <circle cx={eye(s).x} cy={eye(s).y} r={3} fill="#ff3b3b" stroke="#fff" pointerEvents="none" />}
@@ -184,12 +193,12 @@ export default function G01Composition() {
           {t.rotCtrl && <label className="ctrl"><span className="ctrl-row"><span>回転</span><span>{Math.round(-s.rot)}°</span></span><input type="range" min={-80} max={80} value={-s.rot} onChange={(e) => setS({ ...s, rot: -e.target.value })} /></label>}
           {t.facingCtrl && <button type="button" className="btn ghost small" onClick={() => setS({ ...s, facing: s.facing === 1 ? -1 : 1 })}>顔の向きを反転（今：{s.facing === 1 ? '右向き' : '左向き'}）</button>}
           <div className="btn-row">
-            <button type="button" className="btn" onClick={() => { r.submit(); record(t.judge(s, tol).score) }}>判定する</button>
-            <button type="button" className="btn ghost small" onClick={() => { setS(t.start); r.retry() }}>リセット</button>
+            <button type="button" className="btn" onClick={() => { r.submit(); record(t.judge(s, tol, v).score) }}>判定する</button>
+            <button type="button" className="btn ghost small" onClick={() => r.reroll()}>リセット</button>
           </div>
         </div>
       </div>
-      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onNext={() => go(r.index + 1)} />}
+      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onReroll={r.reroll} onNext={() => go(r.index + 1)} />}
     </GameShell>
   )
 }

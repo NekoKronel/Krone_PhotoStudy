@@ -18,7 +18,7 @@ npm run validate   # 教材データの整合性チェックのみ
 
 `.github/workflows/deploy-pages.yml` が `main` への push ごとにビルドして公開します（Actions タブから手動実行も可）。
 初回のみ、リポジトリの **Settings → Pages → Build and deployment → Source** を **GitHub Actions** に設定してください。
-公開URL：https://kanotaka.github.io/krone_photostudy/
+公開URL：https://kanotaka.github.io/Krone_PhotoStudy/
 
 ## 構成
 

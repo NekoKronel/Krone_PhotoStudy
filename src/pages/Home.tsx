@@ -1,8 +1,10 @@
+import { Icon } from '../components/Icon'
 import { Link } from 'react-router-dom'
-import { categories, games, recommendedPath, techniqueById } from '../data'
+import { categories, recommendedPath, techniqueById } from '../data'
 import { useStore } from '../lib/store'
 import { overallProgress, recentVisited } from '../lib/progress'
 import { Diagram } from '../components/diagrams'
+import { navGroups } from '../lib/nav'
 import { ProgressBar } from '../components/ui'
 
 export default function Home() {
@@ -29,9 +31,20 @@ export default function Home() {
         <div className="hero-art"><Diagram id="thirds" /></div>
       </section>
 
-      <section className="steps4">
-        {[['1', '知識を学ぶ', '3段階の解説と図解'], ['2', '実際に操作する', 'ドラッグ・光源操作のミニゲーム'], ['3', '結果を比較する', '良い例・悪い例の比較'], ['4', '自分で撮影する', 'VRChatでの実践課題']].map(([n, t, d]) => (
-          <div key={n} className="step"><span className="step-n">{n}</span><strong>{t}</strong><span className="muted">{d}</span></div>
+      <section className="journey" aria-label="サイトの使い方">
+        {navGroups.map((g, gi) => (
+          <div key={g.id} className="journey-card" style={{ '--g': g.color } as React.CSSProperties}>
+            <div className="journey-head">
+              <span className="journey-icon"><Icon name={g.icon} size={22} /></span>
+              <span><span className="journey-step">STEP {gi + 1}</span><strong>{g.title}</strong></span>
+            </div>
+            <p className="muted small">{g.lead}</p>
+            <ul>
+              {g.items.map((it) => (
+                <li key={it.to}><Link to={it.to}><Icon name={it.icon} size={16} /><span><span className="j-label">{it.label}</span><span className="j-desc">{it.to === '/works' && s.works.length ? `${s.works.length}件の作品` : it.to === '/planner' && s.plans.length ? `${s.plans.length}件の計画` : it.desc}</span></span></Link></li>
+              ))}
+            </ul>
+          </div>
         ))}
       </section>
 
@@ -66,23 +79,11 @@ export default function Home() {
       </div>
 
       <section>
-        <h2>ショートカット</h2>
-        <div className="shortcut-grid">
-          <Link to="/games" className="shortcut"><strong>ミニゲーム・練習室</strong><span>{games.filter((g) => g.implemented).length}種類をプレイ可能</span></Link>
-          <Link to="/glossary" className="shortcut"><strong>用語辞典</strong><span>専門用語を検索</span></Link>
-          <Link to="/techniques" className="shortcut"><strong>技法図鑑</strong><span>技法を検索・お気に入り</span></Link>
-          <Link to="/analyze" className="shortcut"><strong>写真分析</strong><span>撮った写真の明暗・色・構図をチェック</span></Link>
-          <Link to="/works" className="shortcut"><strong>作品ギャラリー</strong><span>{s.works.length ? `${s.works.length}件の作品` : '撮った写真を整理'}</span></Link>
-          <Link to="/planner" className="shortcut"><strong>撮影計画（ビジュアルプランナー）</strong><span>{s.plans.length ? `${s.plans.length}件の計画` : 'テーマ・構図・光・色を設計'}</span></Link>
-        </div>
-      </section>
-
-      <section>
         <h2>12の学習カテゴリ</h2>
         <div className="cat-grid">
           {categories.map((c) => (
-            <Link key={c.id} to={`/learn/${c.id}`} className="cat-card">
-              <span className="cat-icon big" aria-hidden>{c.icon}</span>
+            <Link key={c.id} to={`/learn/${c.id}`} className="cat-card" style={{ '--c': c.color } as React.CSSProperties}>
+              <span className="cat-badge"><Icon name={c.icon} size={22} /></span>
               <strong>{c.order}. {c.title}</strong>
               <span className="muted">{c.intro}</span>
             </Link>

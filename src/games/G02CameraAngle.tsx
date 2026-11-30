@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { gameById } from '../data'
 import { PoseFigure, neutralPose } from '../components/figure'
-import { GameShell, ResultPanel, TaskTabs, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, randInt, rand, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
 
 // 簡易3D：ピンホールカメラで地面・柱・人物を投影する。
 // 画角(FOV)を変えると、人物の写る大きさが一定になるようカメラ距離を自動調整するため、
@@ -58,6 +58,9 @@ export default function G02CameraAngle() {
   const [camY, setCamY] = useState(1.0)
   const [fov, setFov] = useState(50)
   const [showHorizon, setShowHorizon] = useState(true)
+  useEffect(() => {
+    setCamY(+rand(0.3, 5).toFixed(2)); setFov(randInt(15, 105))
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
   const record = useGameRecord('g02')
   const tol = level === 1 ? 1.5 : level === 2 ? 1 : 0.6
   const cam = makeCam(camY, fov)
@@ -90,7 +93,7 @@ export default function G02CameraAngle() {
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['「カメラの高さ」スライダーで、カメラを上下に動かします（カメラは常にアバターの胸元を向きます）。', '「画角（FOV）」スライダーで広角〜望遠を切り替えます。アバターの写る大きさが一定になるよう、カメラ距離は自動で変わります。', '課題の見え方を作ったら「判定する」を押します。']}
       hints={['水平線（青い線）の位置に注目。カメラが低いと下に、高いと上に移動します。', '背景の柱の大きさに注目。FOVを狭める（望遠）と大きく迫ってきます。']}>
-      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} />
+      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} onRandom={r.random} />
       <div className="card task-box"><h2>課題：{r.task.title}</h2><p>{r.task.goal}</p></div>
       <div className="stage-wrap">
         <div className="stage">
@@ -111,7 +114,7 @@ export default function G02CameraAngle() {
           <p className="small muted">※FOVは3DCGの縦方向の視野角です。現実のレンズのmm換算とは一致しません。VRChatカメラのズームの表示単位は公式Wikiで確認してください。</p>
         </div>
       </div>
-      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onNext={() => r.next()} />}
+      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onReroll={r.reroll} onNext={() => r.next()} />}
     </GameShell>
   )
 }

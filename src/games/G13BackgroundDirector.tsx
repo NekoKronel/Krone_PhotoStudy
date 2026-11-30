@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { gameById } from '../data'
 import { Avatar } from '../components/figure'
-import { GameShell, ResultPanel, TaskTabs, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, pick, randInt, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
 
 // カメラは人の目の高さ（約1.5m）にあると仮定。地面に立つ身長1.6mの人物は、
 // 足元から水平線までの距離の約1.07倍の高さで写る（どの奥行きでも頭は水平線のすぐ上に来る）。
@@ -83,6 +83,10 @@ export default function G13BackgroundDirector() {
   const [a, setA] = useState<Ch>({ x: 110, y: 170, h: 60 })
   const [b, setB] = useState<Ch>({ x: 210, y: 150, h: 90 })
   const [act, setAct] = useState<'a' | 'b'>('a')
+  useEffect(() => {
+    setBg(pick(['cathedral', 'forest', 'city'] as Bg[])); setFog(false); setAct('a')
+    setA({ x: randInt(40, 260), y: randInt(110, 200), h: randInt(20, 160) }); setB({ x: randInt(40, 260), y: randInt(110, 200), h: randInt(20, 160) })
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
   const record = useGameRecord('g13')
   const tol = level === 1 ? 1.5 : level === 2 ? 1 : 0.6
   const t = r.task
@@ -105,7 +109,7 @@ export default function G13BackgroundDirector() {
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['背景を選び、人物をドラッグして足元の位置を決めます（2人の課題では、近い方の人物が動きます）。', '「大きさ」スライダーで人物の大きさを調整します。遠近法に合う大きさかどうかが判定されます。', '「むずかしい」ではアイレベル線が消えます。']}
       hints={['カメラは目の高さにあります。同じ身長の人物なら、どこに立っても頭はほぼアイレベル線（青い点線）の高さに来ます。', '足元が線に近いほど遠く＝小さく、画面下ほど近く＝大きくなります。']}>
-      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} />
+      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} onRandom={r.random} />
       <div className="card task-box"><h2>課題：{t.title}</h2><p>{t.goal}</p></div>
       <div className="stage-wrap">
         <div className="stage">
@@ -130,7 +134,7 @@ export default function G13BackgroundDirector() {
           <div className="btn-row"><button type="button" className="btn" onClick={() => { r.submit(); record(t.judge(bg, a, b, fog, tol).score) }}>判定する</button></div>
         </div>
       </div>
-      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onNext={() => r.next()} />}
+      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onReroll={r.reroll} onNext={() => r.next()} />}
     </GameShell>
   )
 }

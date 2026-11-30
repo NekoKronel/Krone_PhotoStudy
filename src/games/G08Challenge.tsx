@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { gameById, techniqueById } from '../data'
 import { PoseFigure, neutralPose, type Pose } from '../components/figure'
-import { GameShell, ResultPanel, TaskTabs, useGameRecord, useRounds, type Check, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, pick, useGameRecord, useRounds, type Check, type Level } from './common'
 
 type Cat = 'comp' | 'angle' | 'light' | 'palette' | 'pose' | 'bg'
 const catInfo: Record<Cat, { label: string; tech: string; options: Record<string, string> }> = {
@@ -111,6 +111,9 @@ export default function G08Challenge() {
   const [level, setLevel] = useState<Level>(1)
   const r = useRounds(themes)
   const [s, setS] = useState<Sel>({ comp: 'thirdsL', angle: 'eye', light: 'front', palette: 'pastel', pose: 'contra', bg: 'room' })
+  useEffect(() => {
+    setS(Object.fromEntries(cats.map((c) => [c, pick(Object.keys(catInfo[c].options))])) as Sel)
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
   const record = useGameRecord('g08')
   const t = r.task
   // 難易度：やさしい＝「可」も高めに評価、むずかしい＝最適のみ満点
@@ -127,7 +130,7 @@ export default function G08Challenge() {
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['テーマ（撮影の依頼）を読み、構図・アングル・光・配色・ポーズ・背景を1つずつ選びます。', 'プレビューで組み合わせの雰囲気を確認できます。', '「判定する」で、各選択がテーマに合っているかと、その理由が表示されます。']}
       hints={['まずテーマの「感情」を一言で考え、すべての選択がその感情を向いているか確認しましょう。', 'テーマが変わると、同じ選択肢の評価が逆転することがあります。']}>
-      <TaskTabs labels={themes.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} />
+      <TaskTabs labels={themes.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} onRandom={r.random} />
       <div className="card task-box"><h2>テーマ：{t.title}</h2><p>{t.brief}</p></div>
       <div className="stage-wrap">
         <div className="stage"><Preview s={s} /></div>
@@ -141,7 +144,7 @@ export default function G08Challenge() {
           <div className="btn-row"><button type="button" className="btn" onClick={() => { r.submit(); record(evaluate().score) }}>判定する</button></div>
         </div>
       </div>
-      {res && <ResultPanel score={Math.round(res.score)} checks={checks} explain={<>{t.summary}<p className="small">関連：{cats.map((c) => <Link key={c} to={`/technique/${catInfo[c].tech}`} style={{ marginRight: '.6em' }}>{techniqueById[catInfo[c].tech].name}</Link>)}</p><p className="small"><Link to="/planner">このテーマでビジュアルプランナーに撮影計画を作る →</Link></p></>} onRetry={() => r.retry()} onNext={() => r.next()} nextLabel="次のテーマへ" />}
+      {res && <ResultPanel score={Math.round(res.score)} checks={checks} explain={<>{t.summary}<p className="small">関連：{cats.map((c) => <Link key={c} to={`/technique/${catInfo[c].tech}`} style={{ marginRight: '.6em' }}>{techniqueById[catInfo[c].tech].name}</Link>)}</p><p className="small"><Link to="/planner">このテーマでビジュアルプランナーに撮影計画を作る →</Link></p></>} onRetry={() => r.retry()} onReroll={r.reroll} onNext={() => r.next()} nextLabel="次のテーマへ" />}
     </GameShell>
   )
 }

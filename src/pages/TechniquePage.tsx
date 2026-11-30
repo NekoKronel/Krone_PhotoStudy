@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { categoryById, exampleSearch, techniqueById, techniques } from '../data'
@@ -44,11 +45,11 @@ export default function TechniquePage() {
   const kw = exampleKeywords[t.id]
 
   return (
-    <div className="page tech-page">
+    <div className="page tech-page" style={{ '--c': cat.color } as React.CSSProperties}>
       <div className="tech-main">
         <Breadcrumbs items={[{ to: '/learn', label: '学習' }, { to: `/learn/${cat.id}`, label: cat.title }, { label: t.name }]} />
         <header className="tech-head">
-          <div className="chips"><DifficultyChip d={t.difficulty} />{t.tags.map((g) => <span key={g} className="chip small">#{g}</span>)}</div>
+          <div className="chips"><Link to={`/learn/${cat.id}`} className="chip cat-chip"><Icon name={cat.icon} size={14} />{cat.title}</Link><DifficultyChip d={t.difficulty} />{t.tags.map((g) => <span key={g} className="chip small">#{g}</span>)}</div>
           <h1>{t.name}</h1>
           <div className="tech-actions">
             <FavButton on={s.fav} onClick={() => toggleFavTechnique(t.id)} />

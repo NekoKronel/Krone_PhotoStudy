@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { gameById } from '../data'
 import { Avatar } from '../components/figure'
-import { GameShell, ResultPanel, TaskTabs, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, randInt, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
 
 interface HSL { h: number; s: number; l: number }
 interface Design { main: HSL; sub: HSL; accent: HSL; mainPct: number; accentPct: number }
@@ -80,6 +80,9 @@ export default function G04Color() {
   const [level, setLevel] = useState<Level>(1)
   const r = useRounds(tasks)
   const [d, setD] = useState<Design>({ main: { h: 120, s: 50, l: 55 }, sub: { h: 300, s: 50, l: 55 }, accent: { h: 60, s: 50, l: 55 }, mainPct: 40, accentPct: 30 })
+  useEffect(() => {
+    setD({ main: { h: randInt(0, 359), s: randInt(25, 75), l: randInt(30, 70) }, sub: { h: randInt(0, 359), s: randInt(25, 75), l: randInt(30, 70) }, accent: { h: randInt(0, 359), s: randInt(25, 75), l: randInt(30, 70) }, mainPct: randInt(20, 60), accentPct: randInt(5, 30) })
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
   const record = useGameRecord('g04')
   const tol = level === 1 ? 1.4 : level === 2 ? 1 : 0.7
   const res = r.done ? r.task.judge(d, tol) : null
@@ -92,7 +95,7 @@ export default function G04Color() {
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['ドミナント（背景）・サブ（地面と衣装）・アクセント（ランタン）の3色を、色相・彩度・明度のスライダーで作ります。', '面積比スライダーで、各色が画面に占める量を調整します。プレビューの地面の高さやランタンの大きさが変わります。', 'テーマに合う配色ができたら「判定する」。']}
       hints={['色相は色相環の角度です。0°＝赤、60°＝黄、120°＝緑、180°＝シアン、240°＝青、300°＝マゼンタ。', '補色は色相を180°ずらした色です。', '迷ったら、まず明度（明るさ）を決めると雰囲気が決まりやすくなります。']}>
-      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} />
+      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} onRandom={r.random} />
       <div className="card task-box"><h2>テーマ：{r.task.title}</h2><p>{r.task.goal}</p></div>
       <div className="stage-wrap">
         <div>
@@ -122,7 +125,7 @@ export default function G04Color() {
           <div className="btn-row"><button type="button" className="btn" onClick={() => { r.submit(); record(r.task.judge(d, tol).score) }}>判定する</button></div>
         </div>
       </div>
-      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onNext={() => r.next()} />}
+      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onReroll={r.reroll} onNext={() => r.next()} />}
     </GameShell>
   )
 }

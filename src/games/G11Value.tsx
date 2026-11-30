@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { gameById } from '../data'
 import { Avatar } from '../components/figure'
-import { GameShell, ResultPanel, TaskTabs, useGameRecord, useRounds, type Check, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, randInt, useGameRecord, useRounds, type Check, type Level } from './common'
 
 type LayerKey = 'sky' | 'bld' | 'ground' | 'body' | 'face'
 type V = Record<LayerKey, number> // 0=黒 100=白
@@ -53,6 +53,9 @@ export default function G11Value() {
   const r = useRounds(tasks)
   const [v, setV] = useState<V>({ sky: 70, bld: 60, ground: 50, body: 55, face: 65 })
   const [post, setPost] = useState(false)
+  useEffect(() => {
+    setV({ sky: randInt(20, 80), bld: randInt(20, 80), ground: randInt(20, 80), body: randInt(20, 80), face: randInt(20, 80) })
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
   const record = useGameRecord('g11')
   const tol = level === 1 ? 1.25 : level === 2 ? 1 : 0.8
   const res = r.done ? r.task.judge(v, tol) : null
@@ -61,7 +64,7 @@ export default function G11Value() {
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['画面を5つの要素（空・建物・地面・服・顔）に分け、それぞれの明るさ（バリュー）をスライダーで決めます。', '色は使わず、白〜黒の明るさだけで画面を設計します。', '「3階調表示」で、明・中・暗の3段階に単純化した見え方を確認できます。']}
       hints={['0が黒、100が白です。', '主役を目立たせる基本は「暗い中の明るい顔」か「明るい中の暗い形」です。', '面積の大きい空と建物が、画面全体の明るさ（キー）を決めます。']}>
-      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} />
+      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} onRandom={r.random} />
       <div className="card task-box"><h2>課題：{r.task.title}</h2><p>{r.task.goal}</p></div>
       <div className="stage-wrap">
         <div className="stage">
@@ -83,7 +86,7 @@ export default function G11Value() {
           <div className="btn-row"><button type="button" className="btn" onClick={() => { r.submit(); record(r.task.judge(v, tol).score) }}>判定する</button></div>
         </div>
       </div>
-      {res && <ResultPanel score={Math.round(Math.min(100, res.score))} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onNext={() => r.next()} />}
+      {res && <ResultPanel score={Math.round(Math.min(100, res.score))} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onReroll={r.reroll} onNext={() => r.next()} />}
     </GameShell>
   )
 }

@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useEffect, useState, type ReactNode } from 'react'
 import { gameById } from '../data'
 import { PoseFigure, neutralPose, poseJoints, type Pose } from '../components/figure'
-import { GameShell, ResultPanel, TaskTabs, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, randInt, shuffle, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
 
 const X = 75, Y = 105, HGT = 165
 const P = (p: Partial<Pose>): Pose => ({ ...neutralPose, ...p })
@@ -82,8 +82,12 @@ export default function G09Silhouette() {
   const [peek, setPeek] = useState(false)
   const record = useGameRecord('g09')
   const tol = level === 1 ? 1.3 : level === 2 ? 1 : 0.75
-  const t = r.task
-  const go = (i: number) => { setPick(null); setP({ ...neutralPose }); setPeek(false); r.goto(i) }
+  // 選択肢の並びを出題ごとにシャッフル（正解の位置が毎回変わる）
+  const t = useMemo<Round>(() => { const x = r.task; if (x.kind !== 'compare') return x; const perm = shuffle(x.options.map((_, i) => i)); return { ...x, options: perm.map((k) => x.options[k]), answer: perm.indexOf(x.answer) } }, [r.round, r.index]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    setPick(null); setPeek(false); setP({ ...neutralPose, torso: randInt(-5, 5), lUpper: randInt(-20, 5), rUpper: randInt(-5, 20), lLower: randInt(-20, 10), rLower: randInt(-10, 20) })
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
+  const go = (i: number) => r.goto(i)
 
   let res: { checks: Check[]; score: number; explain: ReactNode } | null = null
   if (r.done && t.kind === 'compare' && pick !== null) {
@@ -95,7 +99,7 @@ export default function G09Silhouette() {
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['比較ラウンド：3つの黒いシルエットから、テーマが最も伝わるものを選びます。答えの後にカラー表示で中身を確認できます。', '制作ラウンド：スライダーでポーズを作ります。表示はシルエットのみ（「カラーで確認」で一時的に中身を見られます）。', '「判定する」で得点と解説が表示されます。']}
       hints={['動作の主役（手・足）が、胴体や頭の輪郭の外に出ているかを見ましょう。', '腕と体の間の小さな隙間が、形を読みやすくします。', '「むずかしい」では、制作ラウンドの判定が厳しくなります。']}>
-      <TaskTabs labels={rounds.map((x) => x.title)} index={r.index} onPick={go} />
+      <TaskTabs labels={rounds.map((x) => x.title)} index={r.index} onPick={go} onRandom={r.random} />
       <div className="card task-box"><h2>{t.kind === 'compare' ? '比較' : '制作'}：{t.title}</h2><p>{t.goal}</p></div>
       {t.kind === 'compare' ? (
         <div className="choice-grid">
@@ -125,7 +129,7 @@ export default function G09Silhouette() {
           </div>
         </div>
       )}
-      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => { setPick(null); r.retry() }} onNext={() => go(r.index + 1)} />}
+      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => { setPick(null); r.retry() }} onReroll={r.reroll} onNext={() => go(r.index + 1)} />}
     </GameShell>
   )
 }

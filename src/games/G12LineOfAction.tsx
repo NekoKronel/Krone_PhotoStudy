@@ -1,7 +1,7 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useMemo, useEffect, useRef, useState, type ReactNode } from 'react'
 import { gameById } from '../data'
 import { PoseFigure, neutralPose, poseJoints, type Pose } from '../components/figure'
-import { GameShell, ResultPanel, TaskTabs, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, randInt, shuffle, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
 
 const P = (p: Partial<Pose>): Pose => ({ ...neutralPose, ...p })
 type Pt = [number, number]
@@ -54,8 +54,12 @@ export default function G12LineOfAction() {
   const active = useRef<number | null>(null)
   const record = useGameRecord('g12')
   const tol = level === 1 ? 1.4 : level === 2 ? 1 : 0.7
-  const t = r.task
-  const go = (i: number) => { setPick(null); setH([[40, 20], [40, 100], [40, 185]]); r.goto(i) }
+  // 選択肢の並びを出題ごとにシャッフル
+  const t = useMemo<Round>(() => { const x = r.task; if (x.kind !== 'pick') return x; const perm = shuffle(x.options.map((_, i) => i)); return { ...x, options: perm.map((k) => x.options[k]), notes: perm.map((k) => x.notes[k]), answer: perm.indexOf(x.answer) } }, [r.round, r.index]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    setPick(null); setH([[randInt(15, 135), randInt(10, 40)], [randInt(15, 135), randInt(80, 120)], [randInt(15, 135), randInt(160, 192)]])
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
+  const go = (i: number) => r.goto(i)
 
   const traceScore = (pose: Pose) => {
     const truth = truthLine(pose)
@@ -76,7 +80,7 @@ export default function G12LineOfAction() {
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['選択ラウンド：3つのポーズから、課題に最も合うラインオブアクションを持つものを選びます。', 'なぞりラウンド：3つの丸をドラッグして曲線を作り、ポーズを貫く1本の流れをなぞります。', '判定後、正解のライン（赤い点線）が表示されます。']}
       hints={['ラインは頭のてっぺん→首→腰→体重を支える足先、を通ります。', 'C字・S字のどちらかを探してみましょう。']}>
-      <TaskTabs labels={rounds.map((x) => x.title)} index={r.index} onPick={go} />
+      <TaskTabs labels={rounds.map((x) => x.title)} index={r.index} onPick={go} onRandom={r.random} />
       <div className="card task-box"><h2>{t.kind === 'pick' ? '選択' : 'なぞり'}：{t.title}</h2><p>{t.goal}</p></div>
       {t.kind === 'pick' ? (
         <div className="choice-grid">
@@ -114,7 +118,7 @@ export default function G12LineOfAction() {
           </div>
         </div>
       )}
-      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => { setPick(null); r.retry() }} onNext={() => go(r.index + 1)} />}
+      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => { setPick(null); r.retry() }} onReroll={r.reroll} onNext={() => go(r.index + 1)} />}
     </GameShell>
   )
 }

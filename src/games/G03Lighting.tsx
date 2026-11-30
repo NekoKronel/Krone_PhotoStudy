@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useMemo, useEffect, useRef, useState, type ReactNode } from 'react'
 import { gameById } from '../data'
-import { GameShell, ResultPanel, TaskTabs, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, pick, randInt, rand, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
 
 export interface Light { az: number; el: number; key: number; soft: number; fill: number; rim: number; toon: boolean }
 
@@ -77,23 +77,25 @@ export function renderHead(ctx: CanvasRenderingContext2D, L: Light) {
   ctx.putImageData(img, 0, 0)
 }
 
-interface Task { title: string; goal: string; judge: (L: Light, tol: number) => { checks: Check[]; score: number; explain: ReactNode } }
+// side：出題ごとに左右（-1＝画面左、1＝画面右）をランダムに決める
+interface Task { title: string; goal: string | ((side: number) => string); judge: (L: Light, tol: number, side: number) => { checks: Check[]; score: number; explain: ReactNode } }
+const sideName = (s: number) => (s > 0 ? '右' : '左')
 const angDiff = (a: number, b: number) => { const d = Math.abs(((a - b + 540) % 360) - 180); return d }
 const near = (d: number, ok: number, zero: number) => clamp(((zero - d) / (zero - ok)) * 100, 0, 100)
 
 const tasks: Task[] = [
   { title: '順光', goal: '光を正面（カメラ側）から当て、顔全体を明るく見やすくしましょう。',
     judge: (L, t) => { const a = near(Math.abs(L.az), 15 * t, 70 * t); const k = L.key >= 0.6; return { score: a * 0.75 + (k ? 25 : 0), checks: [{ label: '光の方向が正面', ok: a >= 70, detail: `水平角 ${L.az}°（目安：0°付近）` }, { label: '十分な明るさ', ok: k, detail: `キーの強さ ${Math.round(L.key * 100)}%` }], explain: <p>順光は顔の色や衣装の色を正確に見せられる一方、影が少ないため平面的になりがちです。説明的・記録的な写真や、明るく爽やかな印象に向きます。</p> } } },
-  { title: 'サイド光', goal: '光を真横から当て、顔の半分が影になるドラマチックな陰影を作りましょう。',
-    judge: (L, t) => { const a = near(Math.min(angDiff(L.az, 90), angDiff(L.az, -90)), 12 * t, 50 * t); const f = L.fill <= 0.35; return { score: a * 0.7 + (f ? 30 : 0), checks: [{ label: '光が真横から', ok: a >= 70, detail: `水平角 ${L.az}°（目安：±90°）` }, { label: 'フィルが弱く陰影が残る', ok: f, detail: `フィル ${Math.round(L.fill * 100)}%（目安：35%以下）` }], explain: <p>真横からの光は、明暗の境目（ターミネーター）が顔の中央を通り、鼻の影や凹凸が強調されます。フィルを弱めるほど影側が暗く、ドラマチックでミステリアスになります。</p> } } },
-  { title: 'キーライト＋フィルライト', goal: '斜め前上（約45°）からキーライトを当て、反対側のフィルで影を少しだけ明るくしましょう。',
-    judge: (L, t) => { const a = near(Math.min(angDiff(L.az, 45), angDiff(L.az, -45)), 12 * t, 45 * t); const el = L.el >= 15 && L.el <= 55; const f = L.fill >= 0.2 && L.fill <= 0.6; return { score: a * 0.5 + (el ? 20 : 0) + (f ? 30 : 0), checks: [{ label: 'キーが斜め45°', ok: a >= 70, detail: `水平角 ${L.az}°` }, { label: 'やや上から', ok: el, detail: `高さ ${L.el}°（目安：15〜55°）` }, { label: 'フィルが適量', ok: f, detail: `フィル ${Math.round(L.fill * 100)}%（目安：20〜60%）` }], explain: <p>斜め前上からのキーライトは、ポートレートの最も基本的な光です。フィルライトは影を「消す」のではなく「どれだけ明るくするか」を調整します。キーとフィルの比で、明るく柔らかい印象からドラマチックな印象まで作り分けられます。</p> } } },
+  { title: 'サイド光', goal: (sd) => `光を画面の${sideName(sd)}側の真横から当て、顔の半分が影になるドラマチックな陰影を作りましょう。`,
+    judge: (L, t, sd) => { const a = near(angDiff(L.az, 90 * sd), 12 * t, 50 * t); const f = L.fill <= 0.35; return { score: a * 0.7 + (f ? 30 : 0), checks: [{ label: '光が真横から', ok: a >= 70, detail: `水平角 ${L.az}°（目安：${90 * sd}°）` }, { label: 'フィルが弱く陰影が残る', ok: f, detail: `フィル ${Math.round(L.fill * 100)}%（目安：35%以下）` }], explain: <p>真横からの光は、明暗の境目（ターミネーター）が顔の中央を通り、鼻の影や凹凸が強調されます。フィルを弱めるほど影側が暗く、ドラマチックでミステリアスになります。</p> } } },
+  { title: 'キーライト＋フィルライト', goal: (sd) => `画面の${sideName(sd)}斜め前上（約45°）からキーライトを当て、反対側のフィルで影を少しだけ明るくしましょう。`,
+    judge: (L, t, sd) => { const a = near(angDiff(L.az, 45 * sd), 12 * t, 45 * t); const el = L.el >= 15 && L.el <= 55; const f = L.fill >= 0.2 && L.fill <= 0.6; return { score: a * 0.5 + (el ? 20 : 0) + (f ? 30 : 0), checks: [{ label: 'キーが斜め45°', ok: a >= 70, detail: `水平角 ${L.az}°` }, { label: 'やや上から', ok: el, detail: `高さ ${L.el}°（目安：15〜55°）` }, { label: 'フィルが適量', ok: f, detail: `フィル ${Math.round(L.fill * 100)}%（目安：20〜60%）` }], explain: <p>斜め前上からのキーライトは、ポートレートの最も基本的な光です。フィルライトは影を「消す」のではなく「どれだけ明るくするか」を調整します。キーとフィルの比で、明るく柔らかい印象からドラマチックな印象まで作り分けられます。</p> } } },
   { title: '逆光', goal: '光を被写体の背後から当て、輪郭を光らせましょう。顔が真っ暗にならないようフィルで少し起こします。',
     judge: (L, t) => { const a = near(angDiff(L.az, 180), 30 * t, 80 * t); const f = L.fill >= 0.15 && L.fill <= 0.6; return { score: a * 0.7 + (f ? 30 : 0), checks: [{ label: '光が背後から', ok: a >= 70, detail: `水平角 ${L.az}°（目安：180°付近）` }, { label: '顔を少し起こすフィル', ok: f, detail: `フィル ${Math.round(L.fill * 100)}%（目安：15〜60%。0%だとシルエットになる）` }], explain: <p>逆光は輪郭が光り、背景から被写体が浮かび上がる幻想的な光です。ただし顔は影になるため、現実ではレフ板、VRChatでは明るい床や壁の反射がある位置を選ぶ・編集でシャドウを上げることで顔を起こします。フィルなしならシルエット表現になります。</p> } } },
-  { title: 'リムライト', goal: '暗い背景から被写体を切り離すため、輪郭にリムライトを入れつつ、斜め前からのキーで顔も見せましょう。',
-    judge: (L, t) => { const r = L.rim >= 0.5; const a = near(Math.min(angDiff(L.az, 45), angDiff(L.az, -45)), 20 * t, 60 * t); return { score: (r ? 50 : L.rim * 80) + a * 0.5, checks: [{ label: 'リムライトが強い', ok: r, detail: `リム ${Math.round(L.rim * 100)}%（目安：50%以上）` }, { label: 'キーは斜め前', ok: a >= 70, detail: `水平角 ${L.az}°` }], explain: <p>リムライトは髪や肩のふちを細く光らせ、暗い背景でも被写体の形をはっきりさせます。キー（形を見せる）＋リム（背景から分離）の組み合わせは、シネマティックなポートレートの定番です。</p> } } },
-  { title: '柔らかい光', goal: '光の硬さを調整して、影の境目がなめらかな「柔らかい光」にしましょう（斜め前から）。',
-    judge: (L, t) => { const s = L.soft >= 0.6; const a = near(Math.min(angDiff(L.az, 45), angDiff(L.az, -45)), 20 * t, 60 * t); return { score: (s ? 60 : L.soft * 90) + a * 0.4, checks: [{ label: '柔らかさ', ok: s, detail: `柔らかさ ${Math.round(L.soft * 100)}%（目安：60%以上）` }, { label: '斜め前から', ok: a >= 70, detail: `水平角 ${L.az}°` }], explain: <p>光源が被写体から見て大きいほど、影の境目はなめらかになります（曇り空・窓際・反射光）。柔らかい光は肌をきれいに見せ、優しく上品な印象を作ります。床の影の輪郭もぼやけることを確認しましょう。</p> } } },
+  { title: 'リムライト', goal: (sd) => `暗い背景から被写体を切り離すため、輪郭にリムライトを入れつつ、画面の${sideName(sd)}斜め前からのキーで顔も見せましょう。`,
+    judge: (L, t, sd) => { const r = L.rim >= 0.5; const a = near(angDiff(L.az, 45 * sd), 20 * t, 60 * t); return { score: (r ? 50 : L.rim * 80) + a * 0.5, checks: [{ label: 'リムライトが強い', ok: r, detail: `リム ${Math.round(L.rim * 100)}%（目安：50%以上）` }, { label: 'キーは斜め前', ok: a >= 70, detail: `水平角 ${L.az}°` }], explain: <p>リムライトは髪や肩のふちを細く光らせ、暗い背景でも被写体の形をはっきりさせます。キー（形を見せる）＋リム（背景から分離）の組み合わせは、シネマティックなポートレートの定番です。</p> } } },
+  { title: '柔らかい光', goal: (sd) => `光の硬さを調整して、影の境目がなめらかな「柔らかい光」にしましょう（画面の${sideName(sd)}斜め前から）。`,
+    judge: (L, t, sd) => { const s = L.soft >= 0.6; const a = near(angDiff(L.az, 45 * sd), 20 * t, 60 * t); return { score: (s ? 60 : L.soft * 90) + a * 0.4, checks: [{ label: '柔らかさ', ok: s, detail: `柔らかさ ${Math.round(L.soft * 100)}%（目安：60%以上）` }, { label: '斜め前から', ok: a >= 70, detail: `水平角 ${L.az}°` }], explain: <p>光源が被写体から見て大きいほど、影の境目はなめらかになります（曇り空・窓際・反射光）。柔らかい光は肌をきれいに見せ、優しく上品な印象を作ります。床の影の輪郭もぼやけることを確認しましょう。</p> } } },
 ]
 
 export default function G03Lighting() {
@@ -105,15 +107,19 @@ export default function G03Lighting() {
   const record = useGameRecord('g03')
   const tol = level === 1 ? 1.5 : level === 2 ? 1 : 0.6
   useEffect(() => { const c = ref.current?.getContext('2d'); if (c) renderHead(c, L) }, [L])
-  const res = r.done ? r.task.judge(L, tol) : null
+  const side = useMemo(() => pick([1, -1]), [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    setL({ az: randInt(-180, 180), el: randInt(-10, 60), key: +rand(0.4, 1).toFixed(2), soft: +rand(0, 0.8).toFixed(2), fill: +rand(0, 0.5).toFixed(2), rim: 0, toon: false })
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
+  const res = r.done ? r.task.judge(L, tol, side) : null
   const set = (k: keyof Light) => (e: React.ChangeEvent<HTMLInputElement>) => setL({ ...L, [k]: k === 'az' || k === 'el' ? +e.target.value : +e.target.value / 100 })
 
   return (
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['スライダーで光源の水平角（0°＝正面、±90°＝横、180°＝背後）と高さを動かします。', 'キーの強さ・柔らかさ・フィル（反対側からの補助光）・リム（輪郭光）を調整します。', '「トゥーン風」をオンにすると、アニメ調シェーダーのアバターに近い段階的な影になります。', '課題の光を作ったら「判定する」。']}
       hints={['水平角は真上から見た光の位置です。右に90°で、画面右側から光が当たります。', '影の部分が真っ黒なら、フィルを少し上げてみましょう。', 'VRChatでは光源を動かせないことが多いので、「光源に対して自分が回る」と考えると実践に結びつきます。']}>
-      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} />
-      <div className="card task-box"><h2>課題：{r.task.title}</h2><p>{r.task.goal}</p></div>
+      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} onRandom={r.random} />
+      <div className="card task-box"><h2>課題：{r.task.title}</h2><p>{typeof r.task.goal === 'function' ? r.task.goal(side) : r.task.goal}</p></div>
       <div className="stage-wrap">
         <div className="stage" style={{ maxWidth: 420 }}>
           <canvas ref={ref} width={SIZE} height={SIZE} aria-label="光源の位置によって陰影が変わる頭部" />
@@ -131,10 +137,10 @@ export default function G03Lighting() {
           <label className="ctrl"><span className="ctrl-row"><span>フィルライト</span><span>{Math.round(L.fill * 100)}%</span></span><input type="range" min={0} max={100} value={Math.round(L.fill * 100)} onChange={set('fill')} /></label>
           <label className="ctrl"><span className="ctrl-row"><span>リムライト</span><span>{Math.round(L.rim * 100)}%</span></span><input type="range" min={0} max={100} value={Math.round(L.rim * 100)} onChange={set('rim')} /></label>
           <label className="check"><input type="checkbox" checked={L.toon} onChange={(e) => setL({ ...L, toon: e.target.checked })} /> トゥーン風の影（アニメ調シェーダーの近似）</label>
-          <div className="btn-row"><button type="button" className="btn" onClick={() => { r.submit(); record(r.task.judge(L, tol).score) }}>判定する</button></div>
+          <div className="btn-row"><button type="button" className="btn" onClick={() => { r.submit(); record(r.task.judge(L, tol, side).score) }}>判定する</button></div>
         </div>
       </div>
-      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onNext={() => r.next()} />}
+      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onReroll={r.reroll} onNext={() => r.next()} />}
     </GameShell>
   )
 }

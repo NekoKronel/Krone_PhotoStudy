@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { categories } from './data'
+import { navGroups, groupForPath } from './lib/nav'
+import { Icon } from './components/Icon'
 import Home from './pages/Home'
 import Curriculum from './pages/Curriculum'
 import CategoryPage from './pages/CategoryPage'
@@ -23,21 +25,6 @@ import Analyze from './pages/Analyze'
 import Sync from './pages/Sync'
 import NotFound from './pages/NotFound'
 
-const mainNav: { to: string; label: string; end?: boolean; soon?: boolean }[] = [
-  { to: '/', label: 'ホーム', end: true },
-  { to: '/learn', label: '学習カリキュラム' },
-  { to: '/techniques', label: '技法図鑑' },
-  { to: '/games', label: 'ミニゲーム・練習室' },
-  { to: '/glossary', label: '用語辞典' },
-  { to: '/planner', label: 'ビジュアルプランナー' },
-  { to: '/review', label: '作品分析・振り返り' },
-  { to: '/works', label: '作品ギャラリー' },
-  { to: '/analyze', label: '写真分析' },
-  { to: '/progress', label: '学習進捗' },
-  { to: '/references', label: '参考資料' },
-  { to: '/sync', label: 'アカウント・同期' },
-]
-
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const loc = useLocation()
@@ -59,26 +46,30 @@ export default function App() {
       </header>
       <div className="shell">
         <nav className={`sidebar ${menuOpen ? 'open' : ''}`} aria-label="メインナビゲーション">
-          <ul>
-            {mainNav.map((n) => (
-              <li key={n.to}>
-                <NavLink to={n.to} end={n.end}>
-                  {n.label}{n.soon && <span className="chip small soon">準備中</span>}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-          <p className="nav-head">カテゴリ</p>
-          <ul className="nav-cats">
-            {categories.map((c) => (
-              <li key={c.id}>
-                <NavLink to={`/learn/${c.id}`}><span className="cat-icon" aria-hidden>{c.icon}</span>{c.order}. {c.title}</NavLink>
-              </li>
-            ))}
-          </ul>
+          <NavLink to="/" end className="nav-home"><Icon name="home" />ホーム</NavLink>
+          {navGroups.map((g) => (
+            <div key={g.id} className="nav-group" style={{ '--g': g.color } as React.CSSProperties}>
+              <p className="nav-head"><span className="nav-dot" />{g.title}</p>
+              <ul>
+                {g.items.map((n) => (
+                  <li key={n.to}><NavLink to={n.to} end={n.end}><Icon name={n.icon} />{n.label}</NavLink></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <details className="nav-group nav-cat-group" open={loc.pathname.startsWith('/learn') || loc.pathname.startsWith('/technique')}>
+            <summary className="nav-head">カテゴリ一覧（12）</summary>
+            <ul className="nav-cats">
+              {categories.map((c) => (
+                <li key={c.id}>
+                  <NavLink to={`/learn/${c.id}`} style={{ '--c': c.color } as React.CSSProperties}><span className="cat-badge sm"><Icon name={c.icon} size={14} /></span>{c.order}. {c.title}</NavLink>
+                </li>
+              ))}
+            </ul>
+          </details>
         </nav>
         {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} />}
-        <main className="main" id="main">
+        <main className="main" id="main" style={{ '--g': groupForPath(loc.pathname)?.color ?? 'var(--brand-2)' } as React.CSSProperties}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/learn" element={<Curriculum />} />

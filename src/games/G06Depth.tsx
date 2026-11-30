@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { gameById } from '../data'
 import { Avatar, avatarEye } from '../components/figure'
-import { GameShell, ResultPanel, TaskTabs, useGameRecord, useRounds, type Check, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, pick, randInt, rand, useGameRecord, useRounds, type Check, type Level } from './common'
 
 interface D { fg: boolean; fgBlur: number; fgX: number; haze: number; bgBlur: number; overlap: boolean; subjX: number; subjDepth: number }
 const sky = [214, 226, 236]
@@ -50,6 +50,9 @@ export default function G06Depth() {
   const [level, setLevel] = useState<Level>(1)
   const r = useRounds(tasks)
   const [d, setD] = useState<D>({ fg: false, fgBlur: 0, fgX: 150, haze: 0, bgBlur: 0, overlap: false, subjX: 170, subjDepth: 0.2 })
+  useEffect(() => {
+    setD({ fg: pick([true, false]), fgBlur: +rand(0, 0.4).toFixed(2), fgX: randInt(0, 300), haze: +rand(0, 0.35).toFixed(2), bgBlur: +rand(0, 0.5).toFixed(2), overlap: false, subjX: randInt(60, 240), subjDepth: +rand(0, 0.6).toFixed(2) })
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
   const record = useGameRecord('g06')
   const res0 = r.done ? r.task.judge(d) : null
   // 難易度：むずかしいでは減点を強める（判定の甘さを調整）
@@ -61,7 +64,7 @@ export default function G06Depth() {
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['右のパネルで、前景（花）・霞み・背景ボケ・重なり（柱）・主役の位置と奥行きを調整します。', 'プレビューを見ながら、課題の奥行き表現を作ったら「判定する」。']}
       hints={['奥行きの手がかりは「重なり・大きさの差・ボケ・霞み・線遠近法」です。', '前景は画面の端に置くと主役を邪魔しません。']}>
-      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} />
+      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} onRandom={r.random} />
       <div className="card task-box"><h2>課題：{r.task.title}</h2><p>{r.task.goal}</p></div>
       <div className="stage-wrap">
         <div className="stage">
@@ -99,7 +102,7 @@ export default function G06Depth() {
           <div className="btn-row"><button type="button" className="btn" onClick={() => { r.submit(); const j = r.task.judge(d); record(level === 1 ? Math.min(100, j.score * 1.1) : level === 3 ? j.score * 0.9 : j.score) }}>判定する</button></div>
         </div>
       </div>
-      {res && <ResultPanel score={res.score} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onNext={() => r.next()} />}
+      {res && <ResultPanel score={res.score} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onReroll={r.reroll} onNext={() => r.next()} />}
     </GameShell>
   )
 }

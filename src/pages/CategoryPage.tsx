@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { createPlan } from '../lib/plans'
 import { categoryById, categoryTechniqueIds, challenges, techniqueById, termById } from '../data'
@@ -19,7 +20,7 @@ export default function CategoryPage() {
   return (
     <div className="page">
       <Breadcrumbs items={[{ to: '/learn', label: '学習カリキュラム' }, { label: c.title }]} />
-      <h1><span className="cat-icon big" aria-hidden>{c.icon}</span> {c.order}. {c.title}</h1>
+      <h1 className="cat-title" style={{ '--c': c.color } as React.CSSProperties}><span className="cat-badge lg"><Icon name={c.icon} size={28} /></span>{c.order}. {c.title}</h1>
       <p className="lead">{c.intro}</p>
       <ProgressBar pct={p.pct} label={`このカテゴリの進捗 ${p.done}/${p.total}`} />
 
@@ -34,7 +35,7 @@ export default function CategoryPage() {
           {ids.map((id) => {
             const t = techniqueById[id]
             return (
-              <Link key={id} to={`/technique/${id}`} className={`tech-card ${s.completed[id] ? 'done' : ''}`}>
+              <Link key={id} to={`/technique/${id}`} className={`tech-card ${s.completed[id] ? 'done' : ''}`} style={{ '--c': categoryById[t.category].color } as React.CSSProperties}>
                 <span className="tech-card-top"><DifficultyChip d={t.difficulty} />{s.completed[id] && <span className="chip small ok">学習済み</span>}{t.category !== c.id && <span className="chip small">他カテゴリ</span>}</span>
                 <strong>{t.name}</strong>
                 <span className="muted">{t.oneLine}</span>

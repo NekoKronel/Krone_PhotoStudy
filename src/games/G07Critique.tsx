@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useMemo, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { gameById, techniqueById } from '../data'
 import { Avatar, PoseFigure, neutralPose } from '../components/figure'
-import { GameShell, ResultPanel, TaskTabs, clamp, useGameRecord, useRounds, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, pick, clamp, useGameRecord, useRounds, type Level } from './common'
 
 interface Problem { id: string; label: string; kind: '構図' | '光' | '背景' | 'ポーズ'; rect: [number, number, number, number]; why: string; fix: string; tech: string }
 interface Photo { title: string; scene: () => ReactNode; problems: Problem[] }
@@ -39,7 +39,7 @@ const photos: Photo[] = [
       </>
     ),
     problems: [
-      { id: 'room', label: '視線の先に余白がない', kind: '構図', rect: [0, 20, 70, 110], why: 'アバターが画面の左端で左を向いているため、視線がすぐ画面の外に出て窮屈で不安な印象です。', fix: '顔の向きと反対側（右側）の交点に移動するか、右を向かせる。', tech: 'negative-space' },
+      { id: 'room', label: '視線の先に余白がない', kind: '構図', rect: [0, 20, 70, 110], why: 'アバターが画面の端で、外側（端の方）を向いているため、視線がすぐ画面の外に出て窮屈で不安な印象です。', fix: '顔の向きと反対側の交点に移動するか、画面の内側を向かせる。', tech: 'negative-space' },
       { id: 'neon', label: '明るいネオンが視線を奪う', kind: '光', rect: [225, 5, 75, 45], why: '画面の隅の最も明るく鮮やかな要素に、主役より先に目が行ってしまいます。', fix: 'フレームから外す、ボカす、または編集で明るさ・彩度を下げる。', tech: 'visual-weight' },
       { id: 'other', label: '他のプレイヤーとネームプレートの写り込み', kind: '背景', rect: [255, 45, 45, 155], why: '画面の端に知らない人やUIが半分写り込むと、意図しない要素として注意が散ります。マナーの面でも配慮が必要です。', fix: 'アングルを変える、人のいない場所・時間に撮る、許可を取る、編集で除去する。', tech: 'vrc-resolution-save' },
     ],
@@ -77,6 +77,12 @@ export default function G07Critique() {
   const penalty = level === 1 ? 4 : level === 2 ? 8 : 15
   const score = Math.round(clamp((found.length / ph.problems.length) * 100 - misses.length * penalty, 0, 100))
 
+  // 出題ごとに左右反転して、同じ写真でも問題の位置が変わるようにする
+  const flip = useMemo(() => pick([false, true]), [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
+  const R = (p: Problem): [number, number, number, number] => (flip ? [300 - p.rect[0] - p.rect[2], p.rect[1], p.rect[2], p.rect[3]] : p.rect)
+  useEffect(() => {
+    setFound([]); setMisses([]); setRevealed(false)
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
   const reset = (i?: number) => { setFound([]); setMisses([]); setRevealed(false); if (i !== undefined) r.goto(i) }
   const finish = (rev: boolean, f = found) => {
     if (rev) setRevealed(true)
@@ -86,7 +92,7 @@ export default function G07Critique() {
     if (finished) return
     const b = e.currentTarget.getBoundingClientRect()
     const x = ((e.clientX - b.left) / b.width) * 300, y = ((e.clientY - b.top) / b.height) * 200
-    const hit = ph.problems.find((p) => !found.includes(p.id) && x >= p.rect[0] && x <= p.rect[0] + p.rect[2] && y >= p.rect[1] && y <= p.rect[1] + p.rect[3])
+    const hit = ph.problems.find((p) => !found.includes(p.id) && x >= R(p)[0] && x <= R(p)[0] + R(p)[2] && y >= R(p)[1] && y <= R(p)[1] + R(p)[3])
     if (hit) {
       const f = [...found, hit.id]
       setFound(f)
@@ -99,7 +105,7 @@ export default function G07Critique() {
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['作例写真の中で「問題がある」と思う場所をタップ（クリック）します。', '各写真に問題は3つあります。見つけると枠が表示され、理由と改善方法がわかります。', '外れるたびに減点されます（難易度が高いほど大きく減点）。', 'わからない時は「答えを見る」で解説を確認できます。']}
       hints={['構図：水平・関節の位置・余白を確認。', '光：顔は見えている？ 一番明るい場所は主役？', '背景：頭の後ろ・首の高さ・画面の端に何がある？']}>
-      <TaskTabs labels={photos.map((x) => x.title)} index={r.index} onPick={(i) => reset(i)} />
+      <TaskTabs labels={photos.map((x) => x.title)} index={r.index} onPick={(i) => reset(i)} onRandom={r.random} />
       <div className="card task-box">
         <h2>作例：{ph.title}</h2>
         <p>この写真の問題点を3つ見つけましょう。{level === 1 && <span className="muted">（内訳：{Object.entries(kinds).map(([k, n]) => `${k}${n}`).join('・')}）</span>}</p>
@@ -107,11 +113,11 @@ export default function G07Critique() {
       </div>
       <div className="stage" style={{ maxWidth: 640 }}>
         <svg viewBox="0 0 300 200" onPointerDown={tap} className="hotspot-hit" role="img" aria-label={`添削用の作例：${ph.title}`}>
-          {ph.scene()}
+          <g transform={flip ? 'translate(300,0) scale(-1,1)' : undefined}>{ph.scene()}</g>
           {ph.problems.filter((p) => found.includes(p.id) || revealed).map((p) => (
             <g key={p.id} pointerEvents="none">
-              <rect x={p.rect[0]} y={p.rect[1]} width={p.rect[2]} height={p.rect[3]} fill="none" stroke={found.includes(p.id) ? '#2fd07a' : '#ffb020'} strokeWidth={2} rx={4} />
-              <text x={p.rect[0] + 3} y={p.rect[1] + 11} fontSize={9} fill="#fff" stroke="#000" strokeWidth={2} style={{ paintOrder: 'stroke' }}>{ph.problems.indexOf(p) + 1}</text>
+              <rect x={R(p)[0]} y={R(p)[1]} width={R(p)[2]} height={R(p)[3]} fill="none" stroke={found.includes(p.id) ? '#2fd07a' : '#ffb020'} strokeWidth={2} rx={4} />
+              <text x={R(p)[0] + 3} y={R(p)[1] + 11} fontSize={9} fill="#fff" stroke="#000" strokeWidth={2} style={{ paintOrder: 'stroke' }}>{ph.problems.indexOf(p) + 1}</text>
             </g>
           ))}
           {misses.map((m, i) => <g key={i} pointerEvents="none"><line x1={m.x - 4} y1={m.y - 4} x2={m.x + 4} y2={m.y + 4} stroke="#ff4040" strokeWidth={2} /><line x1={m.x + 4} y1={m.y - 4} x2={m.x - 4} y2={m.y + 4} stroke="#ff4040" strokeWidth={2} /></g>)}
@@ -133,7 +139,7 @@ export default function G07Critique() {
               <p className="ok-line"><span className="chip small ok">改善</span> {p.fix} <Link to={`/technique/${p.tech}`}>（関連：{techniqueById[p.tech]?.name}）</Link></p>
             </div>
           ))}{misses.length > 0 && <p className="muted small">外れ {misses.length} 回 × {penalty}点の減点</p>}</div>}
-          onRetry={() => reset()} onNext={() => reset(r.index + 1)} nextLabel="次の作例へ" />
+          onRetry={() => reset()} onReroll={r.reroll} onNext={() => reset(r.index + 1)} nextLabel="次の作例へ" />
       )}
     </GameShell>
   )

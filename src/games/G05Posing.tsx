@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { gameById } from '../data'
 import { PoseFigure, neutralPose, poseJoints, type Pose } from '../components/figure'
-import { GameShell, ResultPanel, TaskTabs, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
+import { GameShell, ResultPanel, TaskTabs, randInt, clamp, useGameRecord, useRounds, type Check, type Level } from './common'
 
 const X = 150, Y = 105, HGT = 170
 type P = [number, number]
@@ -74,6 +74,9 @@ export default function G05Posing() {
   const r = useRounds(tasks)
   const [p, setP] = useState<Pose>({ ...neutralPose })
   const [showLine, setShowLine] = useState(true)
+  useEffect(() => {
+    setP({ ...neutralPose, torso: randInt(-6, 6), head: randInt(-8, 8), lUpper: randInt(-40, 5), lLower: randInt(-40, 10), rUpper: randInt(-5, 40), rLower: randInt(-10, 40), lThigh: randInt(-8, 0), rThigh: randInt(0, 8) })
+  }, [r.round]) // eslint-disable-line react-hooks/exhaustive-deps
   const record = useGameRecord('g05')
   const tol = level === 1 ? 1.3 : level === 2 ? 1 : 0.75
   const res = r.done ? r.task.judge(p, tol) : null
@@ -82,7 +85,7 @@ export default function G05Posing() {
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['スライダーで体・頭・肩・腰・腕・脚の角度を調整してポーズを作ります。', '左がカラー、右がシルエット（黒塗り）表示です。赤い点線はラインオブアクション（体の流れ）です。', 'テーマに合うポーズができたら「判定する」。判定後に参考ポーズも表示されます。']}
       hints={['「左・右」は画面上の左右です。', '腕の角度は0°で真下、±90°で横、±180°で真上です。', 'VRChatではFBTの有無で取れるポーズが変わります。ここで学ぶ「シルエット」「ライン」の考え方は、上半身だけのポーズでも使えます。']}>
-      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} />
+      <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} onRandom={r.random} />
       <div className="card task-box"><h2>テーマ：{r.task.title}</h2><p>{r.task.goal}</p></div>
       <div className="stage-wrap">
         <div>
@@ -114,7 +117,7 @@ export default function G05Posing() {
           </div>
         </div>
       </div>
-      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onNext={() => r.next()} />}
+      {res && <ResultPanel score={Math.round(res.score)} checks={res.checks} explain={res.explain} onRetry={() => r.retry()} onReroll={r.reroll} onNext={() => r.next()} />}
     </GameShell>
   )
 }
