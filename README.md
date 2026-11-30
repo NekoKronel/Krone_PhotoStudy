@@ -10,6 +10,7 @@ npm install
 npm run dev        # 開発サーバー
 npm run build      # データ検証 → 型チェック → 本番ビルド（dist/）
 npm run validate   # 教材データの整合性チェックのみ
+npm run smoke      # 全ページ巡回テスト（先に npx vite preview --port 4173 を起動）
 ```
 
 `dist/` は静的ファイルのみ（HashRouter・相対パス）なので、GitHub Pages などにそのまま配置できます。
