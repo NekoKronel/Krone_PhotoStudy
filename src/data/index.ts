@@ -5,6 +5,7 @@ import { techniques3 } from './techniques-3'
 import { techniques4 } from './techniques-4'
 import { glossaryA } from './glossary-a'
 import { glossaryB } from './glossary-b'
+import { glossaryC } from './glossary-c'
 import { categories } from './categories'
 
 export * from './categories'
@@ -14,7 +15,7 @@ export * from './games'
 export const techniques: Technique[] = [...techniques1, ...techniques2, ...techniques3, ...techniques4]
 export const techniqueById = Object.fromEntries(techniques.map((t) => [t.id, t])) as Record<string, Technique>
 
-export const terms: Term[] = [...glossaryA, ...glossaryB]
+export const terms: Term[] = [...glossaryA, ...glossaryB, ...glossaryC]
 export const termById = Object.fromEntries(terms.map((t) => [t.id, t])) as Record<string, Term>
 
 export const techniquesByCategory = (cid: string) =>
@@ -31,3 +32,4 @@ export function categoryTechniqueIds(cid: string): string[] {
   const fromTopics = (c?.topics ?? []).map((t) => t.techniqueId).filter(Boolean) as string[]
   return Array.from(new Set([...own, ...fromTopics]))
 }
+

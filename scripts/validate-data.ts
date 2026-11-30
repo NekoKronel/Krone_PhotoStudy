@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs'
 // 教材データの整合性チェック：npm run validate
-import { techniques, techniqueById, terms, termById, categories, references, refById, games, gameById, challenges, recommendedPath } from '../src/data/index.ts'
+import { techniques, techniqueById, terms, termById, categories, references, refById, games, gameById, challenges, recommendedPath, analysisFeatures, featureById, analysisLayers, recipes, gimmicks, gimmickById, unknownItems, poseChecklist } from '../src/data/studio.ts'
 import { diagramIds } from '../src/components/diagrams.tsx'
 
 const errors: string[] = []
@@ -46,6 +47,48 @@ challenges.forEach((c) => c.techniques.forEach((id) => !techniqueById[id] && err
 recommendedPath.forEach((id) => !techniqueById[id] && err(`recommendedPath: 技法なし ${id}`))
 references.forEach((r) => { if (!/^https:\/\//.test(r.url)) err(`reference ${r.id}: URL不正`) })
 
+// ---- 写真分解スタジオ・撮影レシピ・ギミック
+dup('analysis feature', analysisFeatures.map((f) => f.id))
+dup('recipe', recipes.map((r) => r.id))
+dup('gimmick', gimmicks.map((g) => g.id))
+const layerIds = new Set(analysisLayers.map((l) => l.id))
+for (const f of analysisFeatures) {
+  const w = `feature ${f.id}`
+  if (!layerIds.has(f.layer)) err(`${w}: レイヤー不明 ${f.layer}`)
+  f.techniques.forEach((id) => !techniqueById[id] && err(`${w}: 技法なし ${id}`))
+  f.terms.forEach((id) => !termById[id] && err(`${w}: 用語なし ${id}`))
+  f.gimmicks.forEach((id) => !gimmickById[id] && err(`${w}: ギミックなし ${id}`))
+  if (!f.howTo.length || !f.impressions.length) err(`${w}: 再現方法または印象がない`)
+  if (!f.methods.standard && !f.methods.gimmick && !f.methods.edit) err(`${w}: 再現方法A/B/Cがすべて空`)
+  if (f.beginner.length < 25 || f.expert.length < 40 || f.illust.length < 30) err(`${w}: 解説が短すぎる`)
+}
+for (const r of recipes) {
+  const w = `recipe ${r.id}`
+  r.features.forEach((id) => !featureById[id] && err(`${w}: 分析項目なし ${id}`))
+  r.techniques.forEach((id) => !techniqueById[id] && err(`${w}: 技法なし ${id}`))
+  r.gimmicks.forEach((id) => !gimmickById[id] && err(`${w}: ギミックなし ${id}`))
+  r.terms.forEach((id) => !termById[id] && err(`${w}: 用語なし ${id}`))
+  if (!r.steps.length || !r.methods.standard.length) err(`${w}: 手順または標準の再現方法がない`)
+}
+for (const g of gimmicks) {
+  g.techniques.forEach((id) => !techniqueById[id] && err(`gimmick ${g.id}: 技法なし ${id}`))
+  g.terms.forEach((id) => !termById[id] && err(`gimmick ${g.id}: 用語なし ${id}`))
+  if (!g.searchWords.length) err(`gimmick ${g.id}: 検索キーワードなし`)
+}
+poseChecklist.forEach((p) => !techniqueById[p.techniqueId] && err(`poseChecklist: 技法なし ${p.techniqueId}`))
+if (!unknownItems.length) err('unknownItems が空')
+// 分析エンジン（src/lib/decompose.ts）が出す所見 ID は、すべて知識データにあること
+{
+  const src = readFileSync(new URL('../src/lib/decompose.ts', import.meta.url), 'utf8')
+  const ids = new Set([...src.matchAll(/add\(\{ id: '([a-z0-9-]+)'/g)].map((m) => m[1]))
+  const harmony = src.match(/const harmonyId = \{([^}]+)\}/)?.[1] ?? ''
+  for (const m of harmony.matchAll(/'([a-z0-9-]+)'/g)) ids.add(m[1])
+  ids.forEach((id) => !featureById[id] && err(`decompose.ts: 知識データにない所見 ${id}`))
+  analysisFeatures.forEach((f) => !ids.has(f.id) && err(`feature ${f.id}: 分析エンジンが出力しない（到達しないカード）`))
+}
+
+
+console.log(`分析項目 ${analysisFeatures.length} / レシピ ${recipes.length} / ギミック種別 ${gimmicks.length}`)
 console.log(`技法 ${techniques.length} / 用語 ${terms.length} / クイズ ${techniques.reduce((a, t) => a + t.quiz.length, 0)} / 図解 ${diagramIds.length} / 参考資料 ${references.length} / ゲーム ${games.filter((g) => g.implemented).length}実装 ・${games.length}件`)
 if (errors.length) { console.error(errors.join('\n')); console.error(`\n${errors.length}件のエラー`); process.exit(1) }
 console.log('データ整合性チェック OK')

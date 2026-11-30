@@ -9,11 +9,11 @@ export async function buildBackup(includeImages = true): Promise<string> {
   return JSON.stringify({ format: BACKUP_FORMAT, savedAt: new Date().toISOString(), state: data, images: includeImages ? await allImages() : {} })
 }
 
-export interface BackupSummary { savedAt?: string; plans: number; reviews: number; works: number; completed: number; images: number }
+export interface BackupSummary { savedAt?: string; plans: number; reviews: number; works: number; analyses: number; completed: number; images: number }
 export function summarize(json: string): BackupSummary {
   const d = JSON.parse(json)
   const st = d.format === BACKUP_FORMAT ? d.state : d // 旧形式（state そのもの＋images）にも対応
-  return { savedAt: d.savedAt, plans: st.plans?.length ?? 0, reviews: st.reviews?.length ?? 0, works: st.works?.length ?? 0, completed: Object.values(st.completed ?? {}).filter(Boolean).length, images: Object.keys(d.images ?? {}).length }
+  return { savedAt: d.savedAt, plans: st.plans?.length ?? 0, reviews: st.reviews?.length ?? 0, works: st.works?.length ?? 0, analyses: st.analyses?.length ?? 0, completed: Object.values(st.completed ?? {}).filter(Boolean).length, images: Object.keys(d.images ?? {}).length }
 }
 
 export async function restoreBackup(json: string) {

@@ -4,12 +4,13 @@ import { challenges } from '../data'
 import { palettePresets } from '../data/planner'
 
 /** 計画・振り返りのどこからも参照されていない画像だけを削除する（複製した計画は画像を共有するため） */
-async function gcImages(candidates: (string | undefined)[]) {
+export async function gcImages(candidates: (string | undefined)[]) {
   const s = getState()
   const used = new Set<string>()
   s.plans.forEach((p) => [...p.refImages, p.sketch, p.resultImage].forEach((r) => r && used.add(r)))
   s.reviews.forEach((r) => r.image && used.add(r.image))
   s.works.forEach((w) => used.add(w.image))
+  s.analyses.forEach((a) => { used.add(a.image); if (a.after) used.add(a.after.image) })
   for (const c of candidates) if (c && isIdb(c) && !used.has(c)) await deleteImage(c)
 }
 

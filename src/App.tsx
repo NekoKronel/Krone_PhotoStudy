@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { categories } from './data'
 import { navGroups, groupForPath } from './lib/nav'
 import { Icon } from './components/Icon'
@@ -21,9 +21,16 @@ import Reviews from './pages/Reviews'
 import ReviewEdit from './pages/ReviewEdit'
 import Works from './pages/Works'
 import WorkView from './pages/WorkView'
-import Analyze from './pages/Analyze'
 import Sync from './pages/Sync'
 import NotFound from './pages/NotFound'
+
+// 写真分解スタジオ・撮影レシピ・ギミック図鑑は、初回の読み込みを軽くするため遅延読み込みにする
+const Studio = lazy(() => import('./pages/Studio'))
+const StudioView = lazy(() => import('./pages/StudioView'))
+const Recipes = lazy(() => import('./pages/Recipes'))
+const RecipeView = lazy(() => import('./pages/RecipeView'))
+const Gimmicks = lazy(() => import('./pages/Gimmicks'))
+const GimmickView = lazy(() => import('./pages/Gimmicks').then((m) => ({ default: m.GimmickView })))
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -70,6 +77,7 @@ export default function App() {
         </nav>
         {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} />}
         <main className="main" id="main" style={{ '--g': groupForPath(loc.pathname)?.color ?? 'var(--brand-2)' } as React.CSSProperties}>
+          <Suspense fallback={<div className="page"><p className="muted">読み込み中…</p></div>}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/learn" element={<Curriculum />} />
@@ -89,10 +97,17 @@ export default function App() {
             <Route path="/review/:id" element={<ReviewEdit />} />
             <Route path="/works" element={<Works />} />
             <Route path="/works/:id" element={<WorkView />} />
-            <Route path="/analyze" element={<Analyze />} />
+            <Route path="/analyze" element={<Navigate to="/studio" replace />} />
+            <Route path="/studio" element={<Studio />} />
+            <Route path="/studio/:id" element={<StudioView />} />
+            <Route path="/recipes" element={<Recipes />} />
+            <Route path="/recipes/:id" element={<RecipeView />} />
+            <Route path="/gimmicks" element={<Gimmicks />} />
+            <Route path="/gimmicks/:id" element={<GimmickView />} />
             <Route path="/sync" element={<Sync />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
           <footer className="footer">
             <p>VRChat Visual Academy — 本サイトの図解はすべて自作です。作例写真は外部サイトへのリンクで紹介しています。</p>
             <p className="muted">VRChatは VRChat Inc. の商標です。本サイトは非公式の学習サイトで、VRChat Inc. とは関係ありません。VRChatの仕様は公式情報を優先してください。</p>

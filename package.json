@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run validate && tsc -b && vite build",
+    "build": "npm run validate && npm run test:decompose && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "validate": "tsx scripts/validate-data.ts",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "test:decompose": "tsx scripts/test-decompose.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

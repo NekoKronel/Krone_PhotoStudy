@@ -64,7 +64,7 @@ export default function Sync() {
           {remote && (
             <div className="card warn">
               <p><strong>クラウドのバックアップ</strong>（{fmt(remote.sum.savedAt ?? remote.updatedAt)} 保存）</p>
-              <p className="small">学習済み技法 {remote.sum.completed} ／ 撮影計画 {remote.sum.plans} ／ 振り返り {remote.sum.reviews} ／ 作品 {remote.sum.works} ／ 画像 {remote.sum.images}</p>
+              <p className="small">学習済み技法 {remote.sum.completed} ／ 撮影計画 {remote.sum.plans} ／ 振り返り {remote.sum.reviews} ／ 作品 {remote.sum.works} ／ 写真分析 {remote.sum.analyses} ／ 画像 {remote.sum.images}</p>
               <p className="small">復元すると、<strong>この端末の現在のデータは置き換わります</strong>。</p>
               <div className="btn-row">
                 <button type="button" className="btn" onClick={() => run(async () => { await restoreBackup(remote.payload); setRemote(null); setMsg({ ok: true, text: '復元しました。' }) })}>この内容で復元する</button>

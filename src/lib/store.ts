@@ -1,6 +1,8 @@
 // ブラウザ内保存（localStorage）。スキーマにバージョンを持たせ、将来アカウント／
 // クラウド同期へ移行する際は load/save を差し替えるだけで済むようにしている（仕様 13-2）。
 import { useRef, useSyncExternalStore } from 'react'
+import type { Decomposition } from './decompose'
+import type { LayerId } from '../data/studio-types'
 
 export interface ShootPlan {
   id: string
@@ -48,8 +50,37 @@ export interface Work {
   reviewId?: string
 }
 
+/**
+ * 写真分解スタジオの分析結果（追加仕様 11）。元画像は imageStore（IndexedDB）に置き、ここには参照だけを持つ。
+ * 画像上の座標は result 内ですべて 0..1 の正規化座標。
+ */
+export interface PhotoAnalysisRecord {
+  id: string
+  title: string
+  /** 画像ID（"idb:<id>"） */
+  image: string
+  createdAt: number
+  updatedAt: number
+  kind: 'photo' | 'illust'
+  /** own=自分の作品（改善提案向け） / reference=参考作品（再現チャレンジ向け） */
+  source: 'own' | 'reference'
+  /** 分析項目（レイヤー） */
+  layers: LayerId[]
+  /** 分析結果（所見・確度・座標・解説） */
+  result: Decomposition
+  techniqueIds: string[]
+  /** 関連ギミック（種類）ID。仕様書の「関連商品ID」に相当（商品名は載せない方針） */
+  gimmickIds: string[]
+  recipeIds: string[]
+  note: string
+  tags: string[]
+  /** Before / After 比較用の再現画像 */
+  after?: { image: string; at: number; result: Decomposition; pose?: boolean | null }
+  quizBest?: number
+}
+
 /** 学習履歴（Phase 5）。上限件数を超えたら古いものから捨てる */
-export type HistoryType = 'visit' | 'complete' | 'quiz' | 'game' | 'plan' | 'review' | 'work'
+export type HistoryType = 'visit' | 'complete' | 'quiz' | 'game' | 'plan' | 'review' | 'work' | 'analysis'
 export interface HistoryEvent { t: number; type: HistoryType; id: string; v?: number }
 const HISTORY_MAX = 3000
 
@@ -66,6 +97,7 @@ export interface AppState {
   challenges: Record<string, boolean>
   reviews: Review[]
   works: Work[]
+  analyses: PhotoAnalysisRecord[]
   history: HistoryEvent[]
 }
 
@@ -84,6 +116,7 @@ const empty = (): AppState => ({
   challenges: {},
   reviews: [],
   works: [],
+  analyses: [],
   history: [],
 })
 
