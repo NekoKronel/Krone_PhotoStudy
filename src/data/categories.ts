@@ -16,7 +16,7 @@ export const categories: Category[] = [
       t('ノイズ', undefined, 'noise'), t('コントラスト', undefined, 'contrast'), t('ダイナミックレンジ', undefined, 'dynamic-range'), t('露出補正', undefined, 'exposure-comp'),
       t('逆光', 'backlight'), t('順光・サイド光・斜光', 'light-direction'), t('ゴールデンアワー・ブルーアワー', 'time-of-day'),
     ],
-    relatedGames: ['g03', 'g09'], referenceIds: ['cambridge', 'adobe-photo', 'nikon-college'],
+    relatedGames: ['g03'], referenceIds: ['cambridge', 'adobe-photo', 'nikon-college'],
   },
   {
     id: 'photo-composition', order: 2, title: '写真の構図・画面設計', short: '構図', icon: '▦',
@@ -140,7 +140,7 @@ export const categories: Category[] = [
       t('カメラの固定・ドローン・ドリー', 'vrc-drone-dolly'), t('撮影解像度・画像の保存・撮影上の注意点', 'vrc-resolution-save'),
       t('フィルター・マスク', undefined, 'vrc-camera'),
     ],
-    relatedGames: ['g09'], referenceIds: ['vrc-wiki-camera', 'vrc-creators', 'vrc-config'],
+    relatedGames: [], referenceIds: ['vrc-wiki-camera', 'vrc-creators', 'vrc-config'],
   },
   {
     id: 'editing', order: 11, title: '画像編集・レタッチ', short: '編集', icon: '◧',

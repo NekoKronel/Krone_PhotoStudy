@@ -10,7 +10,6 @@ export const games: GameMeta[] = [
   { id: 'g06', no: 6, title: '奥行きマスター', phase: 2, implemented: true, summary: '前景・中景・背景の配置、霞み、ボケ、重なりを調整して奥行きを作る。', relatedTechniques: ['fg-mg-bg', 'atmospheric-perspective', 'depth-of-field'] },
   { id: 'g07', no: 7, title: '写真添削クイズ', phase: 2, implemented: true, summary: '作例の中から構図・光・背景の問題点をタップして見つける。', relatedTechniques: ['visual-hierarchy', 'focal-contrast', 'rule-of-thirds'] },
   { id: 'g08', no: 8, title: '総合撮影チャレンジ', phase: 4, implemented: false, summary: 'テーマに合わせて構図・光・色・ポーズを組み合わせる総合課題。', relatedTechniques: ['project-workflow'] },
-  { id: 'g09', no: 9, title: '撮影設定クイズ', phase: 2, implemented: false, summary: 'VRChatカメラの設定についての理解度確認。公式仕様の確認後に問題を作成予定。', relatedTechniques: ['vrc-camera-basics'] },
   { id: 'g10', no: 10, title: 'シルエットデザイナー', phase: 3, implemented: false, summary: 'アバターの輪郭やポーズを比較し、見やすいシルエットを作る。', relatedTechniques: ['silhouette'] },
   { id: 'g11', no: 11, title: 'カラーキーを作ろう', phase: 3, implemented: false, summary: 'テーマに合わせてシーンの色彩設計を行う。', relatedTechniques: ['color-key'] },
   { id: 'g12', no: 12, title: '光と影の設計士', phase: 3, implemented: false, summary: 'グレースケール表示で、主役が目立つ明暗構成を作る。', relatedTechniques: ['value-structure'] },

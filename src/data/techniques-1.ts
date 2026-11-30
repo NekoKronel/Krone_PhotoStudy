@@ -31,7 +31,7 @@ export const techniques1: Technique[] = [
     exercise: '同じ場所・同じポーズで「明るめ」「標準」「暗め」の3枚を作り（場所の明るさ選び、または編集で）、それぞれの印象の違いを言葉にしてみましょう。',
     relatedTechniques: ['depth-of-field', 'basic-tone-adjust', 'white-balance'],
     relatedTerms: ['exposure', 'iso', 'shutter-speed', 'aperture', 'exposure-comp', 'dynamic-range', 'high-key', 'low-key'],
-    relatedGames: ['g09'],
+    relatedGames: [],
     quiz: [
       { id: 'q-exp-1', q: '背景を大きくボカしたいとき、まず優先して調整する要素は？', choices: ['ISO感度', '絞り（F値を小さくする）', 'シャッタースピードを遅くする', 'ホワイトバランス'], answer: 1, explain: '絞りを開ける（F値を小さくする）と被写界深度が浅くなり背景がボケます。ISOやシャッターはボケには直接関係しません。' },
       { id: 'q-exp-2', q: 'デジタル撮影で、明暗差の大きいシーンの基本戦略は？', choices: ['シャドウを守ってハイライトは飛ばす', 'ハイライトを守り、シャドウは編集で持ち上げる', '常に露出を+2にする', 'ISOを最大にする'], answer: 1, explain: '白飛びした情報は復元できませんが、暗部はある程度持ち上げられるため、ハイライトを守るのが基本です。' },
@@ -103,7 +103,7 @@ export const techniques1: Technique[] = [
     exercise: '同じ構図で「背景ボケなし」「中程度」「強いボケ」の3枚を撮り、どの写真が一番「主役」が伝わるか、どの写真が一番「場所」が伝わるか比べましょう。',
     relatedTechniques: ['vrc-focus-dof', 'fg-mg-bg', 'focal-length'],
     relatedTerms: ['depth-of-field', 'bokeh', 'aperture', 'focus', 'vrc-focus'],
-    relatedGames: ['g06', 'g09'],
+    relatedGames: ['g06'],
     quiz: [
       { id: 'q-dof-1', q: '背景をもっとボカしたい。カメラ設定を変えずにできることは？', choices: ['被写体を背景から離す', '被写体を壁に近づける', 'カメラを被写体から遠ざける', '画面を明るくする'], answer: 0, explain: '被写体と背景の距離が離れるほど背景は大きくボケます。被写体に近づいて撮るのも有効です。' },
     ],
