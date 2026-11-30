@@ -107,13 +107,15 @@ export default function G13BackgroundDirector() {
 
   return (
     <GameShell game={game} level={level} onLevel={setLevel}
-      howTo={['背景を選び、人物をドラッグして足元の位置を決めます（2人の課題では、近い方の人物が動きます）。', '「大きさ」スライダーで人物の大きさを調整します。遠近法に合う大きさかどうかが判定されます。', '「むずかしい」ではアイレベル線が消えます。']}
+      howTo={['背景を選び、人物をドラッグして足元の位置を決めます（2人の課題では、近い方の人物が動きます）。キーボードでは、画面をTabで選んで矢印キーで動かせます（動かす人物は「操作する人物」で切り替え）。', '「大きさ」スライダーで人物の大きさを調整します。遠近法に合う大きさかどうかが判定されます。', '「むずかしい」ではアイレベル線が消えます。']}
       hints={['カメラは目の高さにあります。同じ身長の人物なら、どこに立っても頭はほぼアイレベル線（青い点線）の高さに来ます。', '足元が線に近いほど遠く＝小さく、画面下ほど近く＝大きくなります。']}>
       <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} onRandom={r.random} />
       <div className="card task-box"><h2>課題：{t.title}</h2><p>{t.goal}</p></div>
       <div className="stage-wrap">
         <div className="stage">
-          <svg viewBox="0 0 300 200" onPointerDown={onPtr} onPointerMove={onPtr} style={{ cursor: 'grab' }}>
+          <svg viewBox="0 0 300 200" onPointerDown={onPtr} onPointerMove={onPtr} style={{ cursor: 'grab' }}
+            tabIndex={0} role="application" aria-label={`背景と人物${t.two ? `（操作中：${act.toUpperCase()}）` : ''}。矢印キーで足元の位置を移動（Shift＋矢印で大きく移動）`}
+            onKeyDown={(e) => { const d = e.shiftKey ? 12 : 3; const m: Record<string, [number, number]> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }; const v = m[e.key]; if (!v) return; e.preventDefault(); setCur({ ...cur, x: clamp(cur.x + v[0], 0, 300), y: clamp(cur.y + v[1], HZ + 2, 320) }) }}>
             <Background bg={bg} fog={fog} />
             {showHz && <><line x1={0} y1={HZ} x2={300} y2={HZ} stroke="#2f6fd0" strokeWidth={1} strokeDasharray="5 3" /><text x={4} y={HZ - 3} fontSize={8} fill="#2f6fd0">アイレベル</text></>}
             {[...(t.two ? [{ c: b, k: 'b' }] : []), { c: a, k: 'a' }].sort((p, q) => p.c.y - q.c.y).map(({ c, k }) => (

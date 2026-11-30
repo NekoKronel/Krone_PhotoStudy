@@ -50,7 +50,7 @@ references.forEach((r) => { if (!/^https:\/\//.test(r.url)) err(`reference ${r.i
 // ---- 更新履歴
 {
   const { changelog } = await import('../src/data/changelog.ts')
-  const routes = /^\/(learn|technique|techniques|glossary|games|references|progress|planner|review|works|studio|recipes|gimmicks|sync|changelog)?(\/[a-z0-9-]+)?$/
+  const routes = /^\/(learn|technique|techniques|glossary|games|references|progress|planner|review|works|studio|recipes|gimmicks|sync|changelog|simulator)?(\/[a-z0-9-]+)?$/
   let prev = '9999-99-99'
   for (const e of changelog) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) err(`changelog「${e.title}」: 日付の形式が不正 ${e.date}`)

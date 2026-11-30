@@ -30,6 +30,7 @@ import Changelog from './pages/Changelog'
 const Studio = lazy(() => import('./pages/Studio'))
 const StudioView = lazy(() => import('./pages/StudioView'))
 const Recipes = lazy(() => import('./pages/Recipes'))
+const LensSimulator = lazy(() => import('./pages/LensSimulator'))
 const RecipeView = lazy(() => import('./pages/RecipeView'))
 const Gimmicks = lazy(() => import('./pages/Gimmicks'))
 const GimmickView = lazy(() => import('./pages/Gimmicks').then((m) => ({ default: m.GimmickView })))
@@ -91,6 +92,7 @@ export default function App() {
             <Route path="/glossary/:id" element={<GlossaryTerm />} />
             <Route path="/games" element={<Games />} />
             <Route path="/games/:gid" element={<GamePage />} />
+            <Route path="/simulator/lens" element={<LensSimulator />} />
             <Route path="/references" element={<References />} />
             <Route path="/progress" element={<ProgressPage />} />
             <Route path="/planner" element={<Planner />} />

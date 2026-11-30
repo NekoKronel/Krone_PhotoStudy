@@ -124,7 +124,8 @@ export default function G09Silhouette() {
             ))}
             <div className="btn-row">
               <button type="button" className="btn" onClick={() => { r.submit(); record(t.judge(p, tol).score) }}>判定する</button>
-              <button type="button" className="btn ghost small" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)}>押している間カラーで確認</button>
+              <button type="button" className="btn ghost small" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)}
+                onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setPeek(true) } }} onKeyUp={() => setPeek(false)} onBlur={() => setPeek(false)} aria-pressed={peek}>押している間カラーで確認</button>
             </div>
           </div>
         </div>

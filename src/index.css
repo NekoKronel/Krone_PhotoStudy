@@ -664,3 +664,27 @@ textarea { font: inherit; color: var(--text); background: var(--surface); border
 .news-list { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .45rem; }
 .news-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; }
 .news-list li { margin: 0; line-height: 1.5; }
+
+/* SVG 上のキーボード操作できる要素のフォーカス表示 */
+svg [tabindex]:focus-visible, svg[tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* 焦点距離・画角シミュレーター */
+.lens-layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 1rem; margin: 1rem 0; align-items: start; }
+.lens-scene { margin: 0; }
+.lens-scene svg { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--line); }
+.lens-scene figcaption { font-size: .85rem; color: var(--muted); margin-top: .3rem; }
+.lens-side { display: grid; gap: .8rem; }
+.lens-top { width: 100%; max-width: 220px; height: auto; }
+.lens-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .6rem; }
+.lens-metrics > div { background: var(--surface-2); border-radius: 8px; padding: .5rem .6rem; display: grid; gap: .1rem; }
+.lens-metrics span, .lens-metrics small { font-size: .78rem; color: var(--muted); }
+.lens-metrics strong { font-size: 1.15rem; }
+.lens-ab { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.lens-tasks { display: grid; gap: .6rem; padding-left: 1.2rem; }
+.lens-tasks li span { display: block; font-size: .92rem; }
+@media (max-width: 720px) {
+  .lens-layout { grid-template-columns: minmax(0, 1fr); }
+  .lens-metrics { grid-template-columns: minmax(0, 1fr); }
+  .lens-ab { grid-template-columns: minmax(0, 1fr); }
+  .lens-top { max-width: 180px; }
+}

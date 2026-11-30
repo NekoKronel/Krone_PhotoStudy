@@ -11,6 +11,7 @@ export const navGroups: NavGroup[] = [
   ] },
   { id: 'practice', title: '練習する', color: '#e07a2e', icon: 'game', lead: '触って体で覚える', items: [
     { to: '/games', label: 'ミニゲーム・練習室', icon: 'game', desc: '13種類の体験型ゲーム' },
+    { to: '/simulator/lens', label: '焦点距離シミュレーター', icon: 'lens', desc: '画角と距離の違いを比べる' },
   ] },
   { id: 'shoot', title: '撮る・振り返る', color: '#3f9a5a', icon: 'camera', lead: '計画して撮影し、作品を見直す', items: [
     { to: '/planner', label: 'ビジュアルプランナー', icon: 'plan', desc: '撮影前に計画を立てる' },

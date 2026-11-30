@@ -136,6 +136,9 @@ export default function TechniquePage() {
           <div className="card exercise"><p><RichText text={t.exercise} /></p></div>
           <h3>関連するミニゲーム</h3>
           <GameLinks ids={t.relatedGames} />
+          {['focal-length', 'compression', 'camera-angle', 'perspective-drawing'].includes(t.id) && (
+            <p><Link className="btn ghost small" to="/simulator/lens">焦点距離・画角シミュレーターで試す</Link></p>
+          )}
         </Section>
 
         <Section id="related" title="関連用語・関連技法">

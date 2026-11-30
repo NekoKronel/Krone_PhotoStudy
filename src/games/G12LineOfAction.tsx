@@ -78,7 +78,7 @@ export default function G12LineOfAction() {
 
   return (
     <GameShell game={game} level={level} onLevel={setLevel}
-      howTo={['選択ラウンド：3つのポーズから、課題に最も合うラインオブアクションを持つものを選びます。', 'なぞりラウンド：3つの丸をドラッグして曲線を作り、ポーズを貫く1本の流れをなぞります。', '判定後、正解のライン（赤い点線）が表示されます。']}
+      howTo={['選択ラウンド：3つのポーズから、課題に最も合うラインオブアクションを持つものを選びます。', 'なぞりラウンド：3つの丸をドラッグして曲線を作り、ポーズを貫く1本の流れをなぞります。キーボードでは、丸をTabで選んで矢印キーで動かせます。', '判定後、正解のライン（赤い点線）が表示されます。']}
       hints={['ラインは頭のてっぺん→首→腰→体重を支える足先、を通ります。', 'C字・S字のどちらかを探してみましょう。']}>
       <TaskTabs labels={rounds.map((x) => x.title)} index={r.index} onPick={go} onRandom={r.random} />
       <div className="card task-box"><h2>{t.kind === 'pick' ? '選択' : 'なぞり'}：{t.title}</h2><p>{t.goal}</p></div>
@@ -106,7 +106,9 @@ export default function G12LineOfAction() {
               {r.done && <polyline points={truthLine(t.pose).map((p) => p.join(',')).join(' ')} fill="none" stroke="#ff4040" strokeWidth={2} strokeDasharray="4 3" />}
               <path d={`M${h[0][0]},${h[0][1]} Q${h[1][0]},${h[1][1]} ${h[2][0]},${h[2][1]}`} fill="none" stroke="#2f6fd0" strokeWidth={3} />
               <polyline points={h.map((p) => p.join(',')).join(' ')} fill="none" stroke="#2f6fd0" strokeWidth={0.6} strokeDasharray="2 2" />
-              {h.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={7} fill={i === 1 ? '#ffd04a' : '#2f6fd0'} stroke="#fff" strokeWidth={1.5} style={{ cursor: 'grab' }} />)}
+              {h.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={7} fill={i === 1 ? '#ffd04a' : '#2f6fd0'} stroke="#fff" strokeWidth={1.5} style={{ cursor: 'grab' }}
+                tabIndex={r.done ? -1 : 0} role="application" aria-label={`ラインの${['始点', '曲がり（中間点）', '終点'][i]}。矢印キーで移動（Shift＋矢印で大きく移動）`}
+                onKeyDown={(e) => { const d = e.shiftKey ? 8 : 2; const m: Record<string, Pt> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }; const v = m[e.key]; if (!v || r.done) return; e.preventDefault(); setH((hh) => hh.map((q, k) => (k === i ? [clamp(q[0] + v[0], 0, 150), clamp(q[1] + v[1], 0, 200)] : q))) }} />)}
             </svg>
           </div>
           <div className="controls card">
