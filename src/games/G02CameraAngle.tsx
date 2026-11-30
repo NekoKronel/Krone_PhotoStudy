@@ -92,7 +92,7 @@ export default function G02CameraAngle() {
   return (
     <GameShell game={game} level={level} onLevel={setLevel}
       howTo={['「カメラの高さ」スライダーで、カメラを上下に動かします（カメラは常にアバターの胸元を向きます）。', '「画角（FOV）」スライダーで広角〜望遠を切り替えます。アバターの写る大きさが一定になるよう、カメラ距離は自動で変わります。', '課題の見え方を作ったら「判定する」を押します。']}
-      hints={['水平線（青い線）の位置に注目。カメラが低いと下に、高いと上に移動します。', '背景の柱の大きさに注目。FOVを狭める（望遠）と大きく迫ってきます。']}>
+      hints={['水平線（青い線）の位置に注目。カメラが低いと下に、高いと上に移動します。', '背景の柱の大きさに注目。FOVを狭める（望遠）と、主役を同じ大きさに保つためにカメラが自動で遠くへ下がり、背景の柱が大きく迫ってきます（遠近感を変えているのはカメラの距離です）。']}>
       <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={(i) => r.goto(i)} onRandom={r.random} />
       <div className="card task-box"><h2>課題：{r.task.title}</h2><p>{r.task.goal}</p></div>
       <div className="stage-wrap">
