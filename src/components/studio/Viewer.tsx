@@ -150,22 +150,54 @@ export function Viewer({ src, pixels, result, map, findings, selected, onSelect,
     c.getContext('2d')!.putImageData(map === 'photo' ? pixels : renderMap(pixels, map, result), 0, 0)
   }, [pixels, map, result])
 
+  // 画像は欄の横幅いっぱい（倍率1＝幅に合わせる）で表示し、欄の高さ（画面に収まる高さ）からはみ出す分は
+  // 欄の中で上下に動かして見る。縦長の画像を縮めすぎないため。
+  const [bs, setBs] = useState({ w: 0, h: 0 })
+  useEffect(() => {
+    const el = box.current; if (!el) return
+    const ro = new ResizeObserver(() => setBs({ w: el.clientWidth, h: el.clientHeight }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const ratio = result.h / result.w
+  const minScale = (W: number, Hh: number) => Math.min(1, Hh / Math.max(1, W * ratio)) // 画像全体が収まる倍率
   const clampZ = (s: number, x: number, y: number) => {
     const el = box.current; if (!el) return { s, x, y }
     const W = el.clientWidth, Hh = el.clientHeight
-    s = Math.max(1, Math.min(6, s))
-    return { s, x: Math.min(0, Math.max(W - W * s, x)), y: Math.min(0, Math.max(Hh - Hh * s, y)) }
+    s = Math.max(minScale(W, Hh), Math.min(6, s))
+    const cw = W * s, ch = W * ratio * s
+    return { s, x: cw <= W ? (W - cw) / 2 : Math.min(0, Math.max(W - cw, x)), y: ch <= Hh ? (Hh - ch) / 2 : Math.min(0, Math.max(Hh - ch, y)) }
   }
+  useEffect(() => { setZ((p) => clampZ(p.s, p.x, p.y)) }, [bs.w, bs.h]) // eslint-disable-line react-hooks/exhaustive-deps
+  // 最初の表示：PCは横幅に合わせる（大きく見せる）。スマホ・タブレットは欄が低いので画像全体が見える倍率にする
+  const fitted = useRef<string>('')
+  useEffect(() => {
+    if (!bs.w || fitted.current === src) return
+    fitted.current = src
+    setZ(clampZ(window.matchMedia('(max-width: 1000px)').matches ? 0 : 1, 0, 0))
+  }, [bs.w, src]) // eslint-disable-line react-hooks/exhaustive-deps
   const zoomAt = (factor: number, cx?: number, cy?: number) => setZ((p) => {
     const el = box.current; if (!el) return p
     const ox = cx ?? el.clientWidth / 2, oy = cy ?? el.clientHeight / 2
-    const s = Math.max(1, Math.min(6, p.s * factor))
+    const s = Math.max(minScale(el.clientWidth, el.clientHeight), Math.min(6, p.s * factor))
     return clampZ(s, ox - ((ox - p.x) * s) / p.s, oy - ((oy - p.y) * s) / p.s)
   })
+  const zr = useRef(z); zr.current = z
+  const pannable = bs.w > 0 && (bs.w * ratio * z.s > bs.h + 1 || z.s > 1.001)
 
   useEffect(() => {
     const el = box.current; if (!el) return
-    const onWheel = (e: WheelEvent) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const r = el.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top) }
+    const onWheel = (e: WheelEvent) => {
+      const r = el.getBoundingClientRect()
+      if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top); return }
+      // カーソルが画像の上にあるときは、ホイールで画像を動かす。端まで来たらページのスクロールに任せる
+      const p = zr.current
+      const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY, dx = e.deltaMode === 1 ? e.deltaX * 32 : e.deltaX
+      const n = clampZ(p.s, p.x - dx, p.y - dy)
+      if (Math.abs(n.x - p.x) < 0.5 && Math.abs(n.y - p.y) < 0.5) return
+      e.preventDefault()
+      setZ(n)
+    }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
   })
@@ -183,13 +215,13 @@ export function Viewer({ src, pixels, result, map, findings, selected, onSelect,
     if (ps.length === 2 && d.pinch) {
       const nd = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y), r = box.current!.getBoundingClientRect()
       const cx = (ps[0].x + ps[1].x) / 2 - r.left, cy = (ps[0].y + ps[1].y) / 2 - r.top
-      setZ((p) => { const s = Math.max(1, Math.min(6, (d.pinch!.s * nd) / d.pinch!.d)); return clampZ(s, cx - ((cx - p.x) * s) / p.s, cy - ((cy - p.y) * s) / p.s) })
+      setZ((p) => clampZ((d.pinch!.s * nd) / d.pinch!.d, cx - ((cx - p.x) * ((d.pinch!.s * nd) / d.pinch!.d)) / p.s, cy - ((cy - p.y) * ((d.pinch!.s * nd) / d.pinch!.d)) / p.s))
       d.moved = true
       return
     }
     const dx = e.clientX - d.x, dy = e.clientY - d.y
     if (Math.hypot(dx, dy) > 5) d.moved = true
-    if (d.moved && z.s > 1) setZ((p) => clampZ(p.s, d.zx + dx, d.zy + dy))
+    if (d.moved && pannable) setZ((p) => clampZ(p.s, d.zx + dx, d.zy + dy))
   }
   const up = (e: RPE) => {
     const d = drag.current
@@ -197,9 +229,11 @@ export function Viewer({ src, pixels, result, map, findings, selected, onSelect,
     if (ptrs.current.size === 0) drag.current = null
     if (!d || d.moved || !onSelect || !showOverlay) return
     const r = box.current!.getBoundingClientRect()
-    const fx = ((e.clientX - r.left - z.x) / z.s / r.width) * VW, fy = ((e.clientY - r.top - z.y) / z.s / r.height) * H
+    const fx = ((e.clientX - r.left - z.x) / z.s / r.width) * VW, fy = ((e.clientY - r.top - z.y) / z.s / (r.width * ratio)) * H
     onSelect(hitTest(findings, fx, fy, H)?.id)
   }
+  const contentH = bs.w * ratio * z.s
+  const overflowY = bs.h > 0 && contentH > bs.h + 1
 
   const drawn = useMemo(() => findings.map((f) => ({ f, color: layerById[f.layer].color })), [findings])
   const sel = drawn.filter((x) => x.f.id === selected)
@@ -207,11 +241,11 @@ export function Viewer({ src, pixels, result, map, findings, selected, onSelect,
 
   return (
     <div className={`viewer ${small ? 'small' : ''}`}>
-      {/* 画像の幅は、高さが --viewer-max-h（画面に収まる高さ）を超えないように決める */}
-      <div className="viewer-stage" style={{ width: `min(100%, calc(var(--viewer-max-h, 100000px) * ${(result.w / result.h).toFixed(4)}))` }}>
-      <div ref={box} className="viewer-box" style={{ aspectRatio: `${result.w} / ${result.h}`, cursor: z.s > 1 ? 'grab' : onSelect ? 'crosshair' : 'default' }}
+      {/* 欄の高さは --viewer-max-h（画面に収まる高さ）まで。画像は横幅いっぱいに表示し、はみ出す分は欄の中で動かす */}
+      <div className="viewer-stage">
+      <div ref={box} className="viewer-box" style={{ aspectRatio: `${result.w} / ${result.h}`, maxHeight: 'var(--viewer-max-h, none)', cursor: pannable ? 'grab' : onSelect ? 'crosshair' : 'default' }}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="img" aria-label={alt}>
-        <div className="viewer-inner" style={{ transform: `translate(${z.x}px, ${z.y}px) scale(${z.s})` }}>
+        <div className="viewer-inner" style={{ aspectRatio: `${result.w} / ${result.h}`, transform: `translate(${z.x}px, ${z.y}px) scale(${z.s})` }}>
           <img src={src} alt="" draggable={false} referrerPolicy="no-referrer" />
           <div className="viewer-top" style={compare ? { clipPath: `inset(0 0 0 ${split}%)` } : undefined}>
             <canvas ref={canvas} />
@@ -227,12 +261,19 @@ export function Viewer({ src, pixels, result, map, findings, selected, onSelect,
         </div>
       </div>
       {/* 拡大・縮小は画像の右上に重ね、スクロール位置に関係なく常に操作できるようにする */}
+      {overflowY && (
+        <>
+          <div className="pan-bar" aria-hidden><span style={{ top: `${(-z.y / contentH) * 100}%`, height: `${(bs.h / contentH) * 100}%` }} /></div>
+          {!small && <span className="pan-hint">ホイール・ドラッグで上下に移動</span>}
+        </>
+      )}
       {!small && (
         <div className="zoom-tools" role="group" aria-label="拡大・縮小">
-          <button type="button" onClick={() => zoomAt(1 / 1.4)} disabled={z.s <= 1} aria-label="縮小">－</button>
+          <button type="button" onClick={() => zoomAt(1 / 1.4)} disabled={z.s <= minScale(bs.w, bs.h) + 0.001} aria-label="縮小">－</button>
           <span aria-live="polite">{Math.round(z.s * 100)}%</span>
           <button type="button" onClick={() => zoomAt(1.4)} disabled={z.s >= 6} aria-label="拡大">＋</button>
-          <button type="button" onClick={() => setZ({ s: 1, x: 0, y: 0 })} disabled={z.s === 1} aria-label="全体を表示">全体</button>
+          <button type="button" onClick={() => setZ(clampZ(1, 0, 0))} disabled={Math.abs(z.s - 1) < 0.001 && z.x === 0} aria-label="横幅に合わせる">幅</button>
+          <button type="button" onClick={() => setZ(clampZ(0, 0, 0))} disabled={z.s <= minScale(bs.w, bs.h) + 0.001} aria-label="画像全体を表示">全体</button>
         </div>
       )}
       </div>
