@@ -40,6 +40,7 @@ const isCool = (h: number) => h >= 160 && h < 280
 export async function loadImageData(src: string, max = 480): Promise<ImageData> {
   const img = new Image()
   img.crossOrigin = 'anonymous'
+  img.referrerPolicy = 'no-referrer'
   await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(new Error('画像を読み込めませんでした（外部URLの画像は分析できない場合があります）')); img.src = src })
   const k = Math.min(1, max / Math.max(img.width, img.height))
   const c = document.createElement('canvas')

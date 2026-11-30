@@ -20,7 +20,7 @@ export default function StudioView() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const nav = useNavigate()
-  useEffect(() => { let live = true; setPixels(null); if (src) loadImageData(src, 480).then((p) => live && setPixels(p), (e) => setErr(e.message)); return () => { live = false } }, [src])
+  useEffect(() => { let live = true; setPixels(null); if (src) loadImageData(src, 480).then((p) => live && setPixels(p), () => live && setErr(src.startsWith('http') ? '参照している画像URLを読み込めませんでした（元の画像が削除・移動されたか、サイトの設定が変わった可能性があります）。分析結果のカード・レシピは引き続き見られます。' : '画像を読み込めませんでした。')); return () => { live = false } }, [src])
   if (!rec) return <NotFound />
   const s: SetupValue = setup ?? { kind: rec.kind, source: rec.source, layers: rec.layers }
 
@@ -33,6 +33,7 @@ export default function StudioView() {
         <span className="small muted">{new Date(rec.createdAt).toLocaleString('ja-JP')} に分析 ・ {rec.kind === 'illust' ? 'イラスト' : '写真'} ・ {rec.source === 'own' ? '自分の作品' : '参考作品'} ・ 保存済み</span>
         <button type="button" className="btn danger small" onClick={async () => { if (confirm('この分析を削除しますか？（他で使っていない画像も削除されます）')) { await deleteAnalysis(rec.id); nav('/studio') } }}>削除</button>
       </div>
+      {rec.image.startsWith('http') && <p className="small muted">この分析の画像はURLを参照しています（コピーは保存していません）：<a href={rec.image} target="_blank" rel="noopener noreferrer">{rec.image.length > 70 ? rec.image.slice(0, 70) + '…' : rec.image}</a>。元の画像が削除・移動されると表示できなくなります。</p>}
       <details className="card">
         <summary><strong>分析項目・種類を変えて分析し直す</strong></summary>
         <AnalyzeSetup value={s} onChange={setSetup} />

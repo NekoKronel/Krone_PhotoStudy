@@ -210,7 +210,7 @@ export function Viewer({ src, pixels, result, map, findings, selected, onSelect,
       <div ref={box} className="viewer-box" style={{ aspectRatio: `${result.w} / ${result.h}`, cursor: z.s > 1 ? 'grab' : onSelect ? 'crosshair' : 'default' }}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="img" aria-label={alt}>
         <div className="viewer-inner" style={{ transform: `translate(${z.x}px, ${z.y}px) scale(${z.s})` }}>
-          <img src={src} alt="" draggable={false} />
+          <img src={src} alt="" draggable={false} referrerPolicy="no-referrer" />
           <div className="viewer-top" style={compare ? { clipPath: `inset(0 0 0 ${split}%)` } : undefined}>
             <canvas ref={canvas} />
             {showOverlay && (

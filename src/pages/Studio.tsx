@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getImage, resizeFile, StoredImage } from '../lib/imageStore'
 import { useStore } from '../lib/store'
-import { ALL_LAYERS, runDecompose, saveAnalysis, setAfterImage, updateAnalysis } from '../lib/studio'
+import { ALL_LAYERS, checkImageUrl, isImageUrl, nameFromUrl, runDecompose, saveAnalysis, setAfterImage, updateAnalysis, urlErrorMessage } from '../lib/studio'
 import type { Decomposition } from '../lib/decompose'
 import { Workspace } from '../components/studio/Workspace'
 import { AnalyzeSetup, type SetupValue } from '../components/studio/AnalyzeSetup'
@@ -17,6 +17,7 @@ export function PrivacyNote() {
       <ul className="small">
         <li><strong>外部のAIサービスには送信しません。</strong>分析はすべてこのブラウザの中の計算（明るさ・色・輪郭・直線などの統計）で行っており、画像も分析結果もインターネット上のサーバーには送られません。</li>
         <li><strong>保存するまでは、どこにも残りません。</strong>「分析結果を保存」を押すまで、画像はこのページを開いている間だけ使われます。</li>
+        <li><strong>画像URLで分析した場合</strong>は、画像をそのサイトから直接読み込みます（そのサイトには、画像が読み込まれたことが分かります）。保存しても画像はコピーせず、URLと分析結果だけを記録します。元の画像が削除・移動されると、画像は表示されなくなります。</li>
         <li><strong>保存先はこのブラウザの中だけです。</strong>保存すると、画像は縮小してこのブラウザ（IndexedDB）に、分析結果は画像とは別のデータとして保存されます。他の人が見ることはありません。</li>
         <li><strong>削除すると画像も消えます。</strong>分析を削除すると、作品ギャラリーなど他の場所で使っていない限り、画像も削除されます。</li>
         <li><strong>バックアップ・同期は自分で選んだときだけ。</strong>「学習進捗」のバックアップや「アカウント・同期」を自分で実行した場合に限り、画像を含むデータが自分のファイル／自分の非公開Gistに保存されます。</li>
@@ -39,6 +40,8 @@ export default function Studio() {
   const [err, setErr] = useState('')
   const [title, setTitle] = useState('')
   const [showWorks, setShowWorks] = useState(false)
+  const [url, setUrl] = useState('')
+  const [checking, setChecking] = useState(false)
 
   const choose = (v: { src: string; dataUrl?: string; imageRef?: string; name: string }) => { setInput(v); setRes(null); setAfter(undefined); setTitle(v.name); setErr('') }
   const run = async () => {
@@ -70,12 +73,25 @@ export default function Studio() {
           {works.length > 0 && <button type="button" className="btn ghost" onClick={() => setShowWorks((s) => !s)}>作品ギャラリーから選ぶ（{works.length}）</button>}
         </div>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { const dataUrl = await resizeFile(f); choose({ src: dataUrl, dataUrl, name: f.name.replace(/\.[^.]+$/, '') }) } catch (x) { setErr((x as Error).message) } e.target.value = '' }} />
+        <form className="url-row" onSubmit={async (e) => {
+          e.preventDefault()
+          const u = url.trim()
+          if (!isImageUrl(u)) { setErr('https:// で始まる画像のURLを入力してください。'); return }
+          setChecking(true); setErr('')
+          const r = await checkImageUrl(u)
+          setChecking(false)
+          if (r === 'ok') { choose({ src: u, imageRef: u, name: nameFromUrl(u) }); setUrl('') } else setErr(urlErrorMessage[r])
+        }}>
+          <input type="url" placeholder="または画像のURL（https://…）" value={url} onChange={(e) => setUrl(e.target.value)} aria-label="分析する画像のURL" />
+          <button type="submit" className="btn ghost small" disabled={checking || !url.trim()}>{checking ? '確認中…' : 'URLの画像を使う'}</button>
+        </form>
+        <p className="small muted">URLの画像は、画像の読み取りを許可しているサイトのものだけ分析できます（多くのSNS・画像投稿サイトは許可していません）。保存しても画像はコピーせず、URLだけを記録します。</p>
         {showWorks && (
           <div className="gallery pick">
             {works.map((w) => <button type="button" key={w.id} className="gallery-item" onClick={async () => { const src = await getImage(w.image); if (src) { choose({ src, imageRef: w.image, name: w.title }); setShowWorks(false) } }}><StoredImage refId={w.image} alt={w.title} /><span className="gallery-cap"><strong>{w.title}</strong></span></button>)}
           </div>
         )}
-        {input && <div className="picked"><img src={input.src} alt="選んだ画像" /><span className="small">{input.name}</span></div>}
+        {input && <div className="picked"><img src={input.src} alt="選んだ画像" referrerPolicy="no-referrer" /><span className="small">{input.name}{input.imageRef?.startsWith('http') && <><br /><span className="muted">URLの画像（保存してもコピーしません）</span></>}</span></div>}
         {input && (
           <>
             <h2>2. 分析の設定</h2>
@@ -110,7 +126,7 @@ export default function Studio() {
                 <span className="gallery-cap">
                   <strong>{a.title}</strong>
                   <span className="small">{new Date(a.createdAt).toLocaleDateString('ja-JP')} ・ {a.result.findings.length}項目</span>
-                  <span className="chips"><span className="chip small">{a.kind === 'illust' ? 'イラスト' : '写真'}</span><span className="chip small">{a.source === 'own' ? '自分の作品' : '参考作品'}</span>{a.after && <span className="chip small ok">再現あり</span>}</span>
+                  <span className="chips"><span className="chip small">{a.kind === 'illust' ? 'イラスト' : '写真'}</span><span className="chip small">{a.source === 'own' ? '自分の作品' : '参考作品'}</span>{a.image.startsWith('http') && <span className="chip small">URL参照</span>}{a.after && <span className="chip small ok">再現あり</span>}</span>
                 </span>
               </Link>
             ))}

@@ -49,6 +49,20 @@ for (const r of routes) {
   await p.waitForURL(/#\/studio\/.+/, { timeout: 8000 }).catch(() => errors.push('studio: 保存後に分析ページへ移動しない'))
   const saved = await p.locator('.fcard').first().waitFor({ timeout: 15000 }).then(() => true, () => false)
   if (!saved) errors.push('studio: 保存した分析を表示できない')
+  // 画像URL：同じサイトの画像は分析でき、読み込めないURLは案内が出る（外部サイトには接続しない）
+  const origin = base.replace(/#$/, '')
+  await p.goto(base + '/studio')
+  await p.getByLabel('分析する画像のURL').fill(origin + 'favicon.svg')
+  await p.getByRole('button', { name: 'URLの画像を使う' }).click()
+  const urlOk = await p.getByRole('button', { name: '3. 分析を開始' }).waitFor({ timeout: 15000 }).then(() => true, () => false)
+  if (!urlOk) errors.push('studio: 同じサイトの画像URLを使えない')
+  else {
+    await p.getByRole('button', { name: '3. 分析を開始' }).click()
+    if (!(await p.locator('.fcard').first().waitFor({ timeout: 20000 }).then(() => true, () => false))) errors.push('studio: 画像URLの分析結果が出ない')
+  }
+  await p.getByLabel('分析する画像のURL').fill(origin + 'no-such-image.png')
+  await p.getByRole('button', { name: 'URLの画像を使う' }).click()
+  if (!(await p.getByText('画像を読み込めませんでした。URLが画像そのもの').waitFor({ timeout: 20000 }).then(() => true, () => false))) errors.push('studio: 読み込めないURLの案内が出ない')
   await ctx.close()
 }
 const m = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
