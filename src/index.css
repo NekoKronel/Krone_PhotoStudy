@@ -311,3 +311,4 @@ input[type=search] { width: 100%; }
 .swatch.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface) inset; }
 .hotspot-hit { cursor: pointer; }
 .found-list { font-size: .9rem; }
+.hue-bar { display: block; height: 6px; border-radius: 3px; background: linear-gradient(90deg, red, yellow, lime, cyan, blue, magenta, red); margin: -2px 6px 0; }

@@ -68,7 +68,7 @@ function ColorEditor({ label, c, onChange }: { label: string; c: HSL; onChange: 
     <div className="ctrl">
       <span className="ctrl-row"><strong>{label}</strong><span className="swatch on" style={{ background: css(c), width: 26, height: 26 }} aria-hidden /></span>
       <label className="ctrl"><span className="ctrl-row small"><span>色相</span><span>{c.h}°</span></span>
-        <input type="range" min={0} max={359} value={c.h} onChange={(e) => onChange({ ...c, h: +e.target.value })} style={{ background: 'linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)', height: 8, borderRadius: 4 }} /></label>
+        <input type="range" min={0} max={359} value={c.h} onChange={(e) => onChange({ ...c, h: +e.target.value })} /><span className="hue-bar" aria-hidden /></label>
       <label className="ctrl"><span className="ctrl-row small"><span>彩度</span><span>{c.s}%</span></span><input type="range" min={0} max={100} value={c.s} onChange={(e) => onChange({ ...c, s: +e.target.value })} /></label>
       <label className="ctrl"><span className="ctrl-row small"><span>明度</span><span>{c.l}%</span></span><input type="range" min={5} max={95} value={c.l} onChange={(e) => onChange({ ...c, l: +e.target.value })} /></label>
     </div>
