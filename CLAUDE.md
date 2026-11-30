@@ -97,4 +97,5 @@ npm run smoke -- https://nekokronel.github.io/Krone_PhotoStudy/   # 公開サイ
 ## Git
 
 - 作業ブランチは `main`。push すると公開されるので、ビルドとスモークテストを通してから push する
+- `git push` は `.claude/settings.json` の許可ルールで確認なしに実行できる（利用者の指示）。確認がないぶん、push の前に必ず `npm run build` と `npm run smoke` を通すこと
 - コミットメッセージは英語で、変更内容を具体的に書く
