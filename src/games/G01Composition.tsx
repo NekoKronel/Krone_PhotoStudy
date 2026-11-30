@@ -164,7 +164,7 @@ export default function G01Composition() {
 
   return (
     <GameShell game={game} level={level} onLevel={setLevel}
-      howTo={['アバターをドラッグ（スマホは指でスライド）して位置を動かします。', '課題によって「大きさ」「向き」「回転」も調整できます。', '「判定する」で得点と解説が表示されます。何度でも挑戦できます。', '「むずかしい」ではグリッド表示が消え、判定も厳しくなります。']}
+      howTo={['アバターをドラッグ（スマホは指でスライド）して位置を動かします。キーボードでは、画面をTabで選んで矢印キーで動かせます。', '課題によって「大きさ」「向き」「回転」も調整できます。', '「判定する」で得点と解説が表示されます。何度でも挑戦できます。', '「むずかしい」ではグリッド表示が消え、判定も厳しくなります。']}
       hints={['三分割の交点はグリッドの線が交わる4点です。', '人物は顔の向いている側に余白を取ると自然です。', '迷ったら一度「判定する」を押して、どこがズレているかを見てみましょう。']}>
       <TaskTabs labels={tasks.map((x) => x.title)} index={r.index} onPick={go} onRandom={r.random} />
       <div className="card task-box"><h2>課題：{t.title}</h2><p>{typeof t.goal === 'function' ? t.goal(v) : t.goal}</p></div>
@@ -172,7 +172,8 @@ export default function G01Composition() {
         <div className="stage">
           <svg viewBox={`0 0 ${W} ${H}`}>
             <Background bg={t.bg} vpx={v.vpx} />
-            <g {...drag} style={{ cursor: 'grab' }}>
+            <g {...drag} style={{ cursor: 'grab' }} tabIndex={0} role="application" aria-label="アバター。矢印キーで移動（Shift＋矢印で大きく移動）"
+              onKeyDown={(e) => { const d = e.shiftKey ? 15 : 4; const m: Record<string, [number, number]> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }; const v = m[e.key]; if (!v) return; e.preventDefault(); setS((p) => ({ ...p, x: clamp(p.x + v[0], 0, W), y: clamp(p.y + v[1], t.rotCtrl ? 0 : 20, t.rotCtrl ? H : H + p.h) })) }}>
               <rect width={W} height={H} fill="transparent" />
               {t.rotCtrl
                 ? <g transform={`rotate(${s.rot} ${s.x} ${s.y}) rotate(90 ${s.x} ${s.y})`}><PoseFigure pose={{ ...neutralPose, lUpper: -160, lLower: -175, rUpper: 20, rLower: 15 }} x={s.x} y={s.y} h={s.h} /></g>

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { challenges, recommendedPath, techniqueById, termById } from '../data'
 import { resetAll, useStore } from '../lib/store'
-import { buildBackup, restoreBackup } from '../lib/backup'
+import { buildBackup, currentSummary, restoreBackup, restoreConfirmText, summarize, undoInfo, undoRestore } from '../lib/backup'
 import { overallProgress } from '../lib/progress'
 import { ProgressBar } from '../components/ui'
 import { LearningInsights } from '../components/LearningInsights'
@@ -12,6 +12,7 @@ export default function ProgressPage() {
   const p = overallProgress(s)
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
+  const [undo, setUndo] = useState(undoInfo())
 
   const download = async () => {
     const blob = new Blob([await buildBackup(true)], { type: 'application/json' })
@@ -70,10 +71,19 @@ export default function ProgressPage() {
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={async (e) => {
             const f = e.target.files?.[0]
             if (!f) return
-            try { await restoreBackup(await f.text()); setMsg('復元しました。') } catch (err) { setMsg(`復元できませんでした：${(err as Error).message}`) }
             e.target.value = ''
+            try {
+              const text = await f.text()
+              let sum
+              try { sum = summarize(text) } catch { throw new Error('バックアップファイルとして読み込めませんでした（JSON形式ではありません）') }
+              if (!confirm(restoreConfirmText(sum, currentSummary()))) return
+              const saved = await restoreBackup(text)
+              setUndo(undoInfo())
+              setMsg(saved ? '復元しました。元に戻したい場合は「復元を取り消す」を押してください。' : '復元しました。※容量不足のため、復元前のデータを退避できませんでした（取り消しはできません）。')
+            } catch (err) { setMsg(`復元できませんでした：${(err as Error).message}`) }
           }} />
-          <button type="button" className="btn danger" onClick={() => { if (confirm('すべての学習進捗・お気に入り・ゲーム記録を削除します。よろしいですか？')) { resetAll(); setMsg('リセットしました。') } }}>すべてリセット</button>
+          {undo && <button type="button" className="btn ghost" onClick={() => { if (confirm(`${new Date(undo).toLocaleString('ja-JP')} の復元を取り消し、復元する前のデータに戻します。よろしいですか？`)) { undoRestore(); setUndo(null); setMsg('復元を取り消し、元のデータに戻しました。') } }}>復元を取り消す</button>}
+          <button type="button" className="btn danger" onClick={() => { if (confirm('すべての学習進捗・お気に入り・ゲーム記録・撮影計画・作品・写真分析を削除します。この操作は取り消せません。先に「進捗をファイルに保存」でバックアップすることをおすすめします。よろしいですか？')) { resetAll(); setMsg('リセットしました。') } }}>すべてリセット</button>
         </div>
         {msg && <p role="status">{msg}</p>}
       </section>

@@ -120,12 +120,23 @@ const empty = (): AppState => ({
   history: [],
 })
 
+/** 読み込んだデータの形を整える（壊れた・古いバックアップで画面が落ちないように、型の違う項目は初期値に戻す） */
+function sanitize(parsed: Record<string, unknown>): AppState {
+  const base = empty()
+  const out: Record<string, unknown> = { ...base }
+  for (const k of Object.keys(base) as (keyof AppState)[]) {
+    const v = parsed[k], d = base[k]
+    if (v === undefined) continue
+    if (Array.isArray(d) ? Array.isArray(v) : typeof v === typeof d && v !== null) out[k] = v
+  }
+  return out as unknown as AppState
+}
+
 function load(): AppState {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return empty()
-    const parsed = JSON.parse(raw)
-    return { ...empty(), ...parsed }
+    return sanitize(JSON.parse(raw))
   } catch {
     return empty()
   }
@@ -134,11 +145,18 @@ function load(): AppState {
 let state: AppState = load()
 const listeners = new Set<() => void>()
 
+/** 直近の保存に失敗したか（容量不足・プライベートモードなど）。画面上部に警告を出すために使う */
+let saveError: string | null = null
+try { localStorage.setItem('vva:probe', '1'); localStorage.removeItem('vva:probe') } catch { saveError = 'unavailable' }
+export const getSaveError = () => saveError
+
 function persist() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
-  } catch {
-    /* 保存不可（プライベートモード等）でも動作は継続 */
+    saveError = null
+  } catch (e) {
+    // 保存できなくても動作は継続するが、利用者には知らせる（このままでは再読み込みで変更が消える）
+    saveError = (e as Error)?.name === 'QuotaExceededError' ? 'quota' : 'unavailable'
   }
 }
 
@@ -169,6 +187,11 @@ const subscribe = (l: () => void) => {
 }
 
 /** セレクタが新しいオブジェクトを返しても、浅い比較で同じなら前回の値を返す */
+/** 保存エラーの状態を購読する */
+export function useSaveError() {
+  return useSyncExternalStore(subscribe, () => saveError)
+}
+
 export function useStore<T>(sel: (s: AppState) => T): T {
   const cache = useRef<{ v: T } | null>(null)
   return useSyncExternalStore(subscribe, () => {
@@ -229,7 +252,7 @@ export function exportData(): string {
 export function importData(json: string) {
   const parsed = JSON.parse(json)
   if (parsed?.version !== 1) throw new Error('対応していないデータ形式です')
-  update(() => ({ ...empty(), ...parsed }))
+  update(() => sanitize(parsed))
 }
 export function resetAll() {
   update(() => empty())

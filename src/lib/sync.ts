@@ -14,6 +14,8 @@ export interface SyncProvider {
   verify(): Promise<string>
   push(payload: string): Promise<RemoteInfo>
   pull(): Promise<{ payload: string; info: RemoteInfo } | null>
+  /** クラウド側のバックアップの情報（内容は取得しない用途）。なければ null */
+  remoteInfo(): Promise<RemoteInfo | null>
   disconnect(): void
 }
 
@@ -47,6 +49,31 @@ async function gh(path: string, init: RequestInit = {}) {
   return res.json()
 }
 
+/** 保存先の Gist を特定する。この端末で未設定なら、別の端末で作ったバックアップを探す（重複して作らないため） */
+async function findGistId(): Promise<string | undefined> {
+  const { gistId } = gistConfig()
+  if (gistId) return gistId
+  const list = await gh('/gists?per_page=100')
+  const found = (list as { id: string; description: string; files: Record<string, unknown> }[]).find((x) => x.files?.[FILE] || x.description === DESC)
+  if (found) setGistConfig({ gistId: found.id })
+  return found?.id
+}
+
+/**
+ * クラウドに保存する前の競合チェック。この端末が最後に保存・復元した後に、別の端末がクラウドへ保存していたら警告文を返す。
+ * この端末で一度も保存・復元していないのにクラウドにバックアップがある場合も警告する。
+ */
+export async function pushConflict(): Promise<string | null> {
+  const info = await gistProvider.remoteInfo()
+  if (!info) return null
+  const { lastPush, lastPull } = gistConfig()
+  const known = Math.max(lastPush ? Date.parse(lastPush) : 0, lastPull ? Date.parse(lastPull) : 0)
+  const remote = Date.parse(info.updatedAt)
+  if (!known) return `クラウドには、すでにバックアップがあります（${new Date(remote).toLocaleString('ja-JP')} 保存）。この端末からはまだ保存・復元していないため、別の端末のデータの可能性があります。上書きすると、クラウドのそのデータは失われます。`
+  if (remote > known + 2000) return `クラウドのバックアップは、この端末が最後に保存・復元した後（${new Date(remote).toLocaleString('ja-JP')}）に、別の端末から更新されています。上書きすると、その端末で保存した内容は失われます。`
+  return null
+}
+
 export const gistProvider: SyncProvider = {
   id: 'gist',
   name: 'GitHub Gist（非公開）',
@@ -56,7 +83,7 @@ export const gistProvider: SyncProvider = {
     return u.login as string
   },
   async push(payload) {
-    const cfg = gistConfig()
+    const cfg = { ...gistConfig(), gistId: await findGistId() }
     const body = JSON.stringify({ description: DESC, files: { [FILE]: { content: payload } }, ...(cfg.gistId ? {} : { public: false }) })
     let g
     try {
@@ -69,16 +96,15 @@ export const gistProvider: SyncProvider = {
     setGistConfig({ gistId: g.id, lastPush: g.updated_at })
     return { id: g.id, updatedAt: g.updated_at, url: g.html_url }
   },
+  async remoteInfo() {
+    const gistId = await findGistId()
+    if (!gistId) return null
+    const g = await gh(`/gists/${gistId}`)
+    return { id: g.id, updatedAt: g.updated_at, url: g.html_url }
+  },
   async pull() {
-    let { gistId } = gistConfig()
-    if (!gistId) {
-      // 別の端末で作ったバックアップを探す
-      const list = await gh('/gists?per_page=100')
-      const found = (list as { id: string; description: string; files: Record<string, unknown> }[]).find((x) => x.files?.[FILE] || x.description === DESC)
-      if (!found) return null
-      gistId = found.id
-      setGistConfig({ gistId })
-    }
+    const gistId = await findGistId()
+    if (!gistId) return null
     const g = await gh(`/gists/${gistId}`)
     const f = g.files?.[FILE]
     if (!f) return null

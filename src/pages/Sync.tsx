@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { gistConfig, gistProvider, setGistConfig } from '../lib/sync'
-import { buildBackup, restoreBackup, summarize, type BackupSummary } from '../lib/backup'
+import { gistConfig, gistProvider, pushConflict, setGistConfig } from '../lib/sync'
+import { buildBackup, restoreBackup, summarize, undoInfo, undoRestore, type BackupSummary } from '../lib/backup'
 import { useStore } from '../lib/store'
 
 const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleString('ja-JP') : '—')
@@ -56,7 +56,11 @@ export default function Sync() {
           </ul>
           <label className="check"><input type="checkbox" checked={withImages} onChange={(e) => setWithImages(e.target.checked)} /> 画像（参考画像・スケッチ・写真）も含める</label>
           <div className="btn-row">
-            <button type="button" className="btn" disabled={busy} onClick={() => run(async () => { const r = await gistProvider.push(await buildBackup(withImages)); setMsg({ ok: true, text: `クラウドに保存しました（${fmt(r.updatedAt)}）。` }) })}>⬆ クラウドに保存</button>
+            <button type="button" className="btn" disabled={busy} onClick={() => run(async () => {
+              const conflict = await pushConflict()
+              if (conflict && !confirm(`${conflict}\n\n先に「クラウドから復元…」で内容を確認することをおすすめします。それでも、この端末の内容でクラウドを上書きしますか？`)) { setMsg({ ok: false, text: 'クラウドへの保存を中止しました。' }); return }
+              const r = await gistProvider.push(await buildBackup(withImages)); setMsg({ ok: true, text: `クラウドに保存しました（${fmt(r.updatedAt)}）。` })
+            })}>⬆ クラウドに保存</button>
             <button type="button" className="btn ghost" disabled={busy} onClick={() => run(async () => { const r = await gistProvider.pull(); if (!r) { setMsg({ ok: false, text: 'クラウドにバックアップが見つかりませんでした。先にどこかの端末で「クラウドに保存」してください。' }); return } setRemote({ payload: r.payload, sum: summarize(r.payload), updatedAt: r.info.updatedAt }) })}>⬇ クラウドから復元…</button>
             <button type="button" className="btn ghost small" disabled={busy} onClick={() => run(async () => { setLogin(await gistProvider.verify()); setMsg({ ok: true, text: '接続は正常です。' }) })}>接続を確認</button>
             <button type="button" className="btn danger small" disabled={busy} onClick={() => { if (confirm('このブラウザからトークンを削除します（クラウドのバックアップは残ります）。')) { gistProvider.disconnect(); setCfg({}); setLogin(''); setRemote(null) } }}>接続を解除</button>
@@ -65,15 +69,16 @@ export default function Sync() {
             <div className="card warn">
               <p><strong>クラウドのバックアップ</strong>（{fmt(remote.sum.savedAt ?? remote.updatedAt)} 保存）</p>
               <p className="small">学習済み技法 {remote.sum.completed} ／ 撮影計画 {remote.sum.plans} ／ 振り返り {remote.sum.reviews} ／ 作品 {remote.sum.works} ／ 写真分析 {remote.sum.analyses} ／ 画像 {remote.sum.images}</p>
-              <p className="small">復元すると、<strong>この端末の現在のデータは置き換わります</strong>。</p>
+              <p className="small">復元すると、<strong>この端末の現在のデータは置き換わります</strong>。復元後に「復元を取り消す」で1回だけ元に戻せます。</p>
               <div className="btn-row">
-                <button type="button" className="btn" onClick={() => run(async () => { await restoreBackup(remote.payload); setRemote(null); setMsg({ ok: true, text: '復元しました。' }) })}>この内容で復元する</button>
+                <button type="button" className="btn" onClick={() => run(async () => { const saved = await restoreBackup(remote.payload); setRemote(null); setMsg({ ok: true, text: saved ? '復元しました。元に戻したい場合は「復元を取り消す」を押してください。' : '復元しました。※容量不足のため、復元前のデータを退避できませんでした（取り消しはできません）。' }) })}>この内容で復元する</button>
                 <button type="button" className="btn ghost small" onClick={() => setRemote(null)}>やめる</button>
               </div>
             </div>
           )}
         </section>
       )}
+      {undoInfo() && !busy && <p className="small"><button type="button" className="btn ghost small" onClick={() => { if (confirm('直前の復元を取り消し、復元する前のデータに戻します。よろしいですか？')) { undoRestore(); setMsg({ ok: true, text: '復元を取り消し、元のデータに戻しました。' }) } }}>復元を取り消す</button> 直前の復元の前のデータに戻せます。</p>}
       {busy && <p className="muted">通信中…</p>}
       {msg && <p role="status" className={msg.ok ? 'msg-ok' : 'msg-ng'}>{msg.text}</p>}
     </div>

@@ -3,6 +3,7 @@ import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { categories } from './data'
 import { navGroups, groupForPath } from './lib/nav'
 import { Icon } from './components/Icon'
+import { useSaveError } from './lib/store'
 import Home from './pages/Home'
 import Curriculum from './pages/Curriculum'
 import CategoryPage from './pages/CategoryPage'
@@ -77,6 +78,7 @@ export default function App() {
         </nav>
         {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} />}
         <main className="main" id="main" style={{ '--g': groupForPath(loc.pathname)?.color ?? 'var(--brand-2)' } as React.CSSProperties}>
+          <SaveErrorBanner />
           <Suspense fallback={<div className="page"><p className="muted">読み込み中…</p></div>}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -114,6 +116,21 @@ export default function App() {
           </footer>
         </main>
       </div>
+    </div>
+  )
+}
+
+/** ブラウザへの保存に失敗しているときの警告（容量不足・プライベートモードなど） */
+function SaveErrorBanner() {
+  const err = useSaveError()
+  if (!err) return null
+  return (
+    <div className="save-error" role="alert">
+      <strong>学習データを保存できていません。</strong>
+      {err === 'quota'
+        ? 'このブラウザの保存容量が足りません。このままページを閉じると、最近の変更が失われます。「学習進捗」→「進捗をファイルに保存」でバックアップし、不要な撮影計画・写真分析を削除してください。'
+        : 'このブラウザでは保存が許可されていない可能性があります（プライベートモードなど）。ページを閉じると学習の記録は消えます。「学習進捗」→「進捗をファイルに保存」でバックアップできます。'}
+      <NavLink to="/progress">学習進捗へ</NavLink>
     </div>
   )
 }

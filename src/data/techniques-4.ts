@@ -289,7 +289,7 @@ export const techniques4: Technique[] = [
     levels: {
       beginner: '{{color-grading}}は、写真の色を雰囲気に合わせて作り込むことです。まず正しい色に直し（{{color-correction}}）、その後で「青っぽく切なく」「オレンジで温かく」などの味付けをします。',
       intermediate: 'グレーディングの主な道具：シャドウ・中間・ハイライトごとの色調整（カラーホイール）、HSL（色ごとの色相・彩度・輝度）、トーンカーブ。定番は、ハイライトを暖色・シャドウを寒色にする方法（{{teal-orange}}もこの応用）。',
-      advanced: 'グレーディングは「色を足す」より「色を減らす・寄せる」ことが多い作業です。画面内の色を少数の系統に寄せると、{{color-key}}で設計した世界観が強くなります。シリーズ作品では、1枚目で作った設定をプリセットにして全写真に適用し、個別に微調整すると統一感が出ます。DaVinci Resolveは映像用ですが、静止画の色理論の学習にも役立ちます。',
+      advanced: 'グレーディングは「色を足す」より「色を減らす・寄せる」ことが多い作業です。画面内の色を少数の系統に寄せると、{{color-key}}で設計した世界観が強くなります。シリーズ作品では、1枚目で作った設定をプリセットにして全写真に適用し、個別に微調整すると統一感が出ます。色の変換を表にして保存した{{lut}}を使うと、同じ色調を別の写真や別のソフトにも適用できます。ただしLUTは「元の写真の明るさ・色がそろっていること」を前提にした変換なので、先に基本補正で整えてから当て、強さ（不透明度）を調整して使います。DaVinci Resolveは映像用ですが、静止画の色理論の学習にも役立ちます。',
     },
     diagram: 'grading',
     diagramCaption: '同じ写真の補正後（左）とグレーディング後（右）。',
@@ -301,7 +301,7 @@ export const techniques4: Technique[] = [
     failures: [{ mistake: 'ティール＆オレンジを強くかけすぎて、顔が不自然なオレンジに', fix: '強度を下げる、肌の色域だけ戻す' }],
     exercise: '1枚の写真を「暖かい」「冷たい」「映画風」の3つにグレーディングし、どれがテーマに合うか選びましょう。',
     relatedTechniques: ['color-key', 'tone-curve', 'color-temperature-mood'],
-    relatedTerms: ['color-grading', 'color-correction', 'teal-orange'],
+    relatedTerms: ['color-grading', 'color-correction', 'teal-orange', 'lut'],
     relatedGames: ['g10'],
     quiz: [{ id: 'q-cg-1', q: 'カラーグレーディングの前にすべきことは？', choices: ['シャープネスをかける', '基本補正（カラーコレクション）で正しい状態に整える', 'ビネットをかける', '解像度を下げる'], answer: 1, explain: '先に正しい状態に整えてから雰囲気づくりをすると、狙った色を作りやすくなります。' }],
     referenceIds: ['resolve', 'lightroom'],
