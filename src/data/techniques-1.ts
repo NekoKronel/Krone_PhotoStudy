@@ -36,7 +36,7 @@ export const techniques1: Technique[] = [
       { id: 'q-exp-1', q: '背景を大きくボカしたいとき、まず優先して調整する要素は？', choices: ['ISO感度', '絞り（F値を小さくする）', 'シャッタースピードを遅くする', 'ホワイトバランス'], answer: 1, explain: '絞りを開ける（F値を小さくする）と被写界深度が浅くなり背景がボケます。ISOやシャッターはボケには直接関係しません。' },
       { id: 'q-exp-2', q: 'デジタル撮影で、明暗差の大きいシーンの基本戦略は？', choices: ['シャドウを守ってハイライトは飛ばす', 'ハイライトを守り、シャドウは編集で持ち上げる', '常に露出を+2にする', 'ISOを最大にする'], answer: 1, explain: '白飛びした情報は復元できませんが、暗部はある程度持ち上げられるため、ハイライトを守るのが基本です。' },
     ],
-    referenceIds: ['cambridge', 'adobe-photo', 'nikon-college'],
+    referenceIds: ['cambridge', 'adobe-photo', 'nikon-college', 'sony-alpha'],
   },
   {
     id: 'white-balance',

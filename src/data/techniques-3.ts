@@ -33,7 +33,7 @@ export const techniques3: Technique[] = [
       { id: 'q-ld-1', q: '人物撮影で「見やすさと立体感」を両立しやすい光は？', choices: ['順光', '斜光（斜め前45°）', '真下からの光', '真上からの光'], answer: 1, explain: '斜光は顔の片側に程よい影を作り、立体感と見やすさを両立します。' },
       { id: 'q-ld-2', q: 'VRChatで光の方向を変える最も基本的な方法は？', choices: ['カメラ設定で光源を追加する', 'アバターの立ち位置と向きを変える', 'ISOを上げる', 'グリッドを表示する'], answer: 1, explain: '多くのワールドでは光源を追加できないため、自分が動いて光との関係を変えるのが基本です。' },
     ],
-    referenceIds: ['strobist', 'cambridge', 'nikon-college'],
+    referenceIds: ['strobist', 'cambridge', 'nikon-college', 'canon-tips'],
   },
   {
     id: 'key-fill-rim',
@@ -300,7 +300,7 @@ export const techniques3: Technique[] = [
     relatedTerms: ['color-key', 'palette', 'limited-palette'],
     relatedGames: ['g10', 'g04'],
     quiz: [{ id: 'q-ck-1', q: 'カラーキーの主な目的は？', choices: ['写真の解像度を上げる', 'シーンの色と光を事前に設計し統一する', 'ボケを作る', 'ノイズを除去する'], answer: 1, explain: 'カラーキーは撮影・制作前に色彩の方針を決めるための設計図です。' }],
-    referenceIds: ['clip-tips', 'ctrlpaint'],
+    referenceIds: ['clip-tips', 'ctrlpaint', 'gurney'],
   },
 
   // ---------- 背景・空間 ----------
@@ -332,7 +332,7 @@ export const techniques3: Technique[] = [
     relatedTerms: ['atmospheric-perspective', 'fog', 'depth', 'god-rays'],
     relatedGames: ['g06', 'g13'],
     quiz: [{ id: 'q-ap-1', q: '空気遠近法で、遠くのものはどう表現する？', choices: ['より鮮やかに、くっきり', 'より淡く、低コントラストに', 'より暗く、赤く', '変えない'], answer: 1, explain: '遠くのものほど空気の層で霞み、淡く低コントラストになります。' }],
-    referenceIds: ['clip-tips', 'ctrlpaint'],
+    referenceIds: ['clip-tips', 'ctrlpaint', 'gurney'],
   },
   {
     id: 'scale',

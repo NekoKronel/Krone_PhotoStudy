@@ -13,6 +13,16 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
+    date: '2026-12-02', kind: '追加', title: '参考資料に5つの教材サイトを追加',
+    items: [
+      '写真撮影：キヤノン「撮影テクニック特集」、ソニー「もっとαを楽しむ」（日本語のメーカー公式の撮影解説）',
+      '映画・映像：StudioBinder のショットの種類とカメラアングルの解説（英語）。参考資料に「映画・映像教材」の分類を追加しました',
+      'イラスト・コンセプトアート：James Gurney の「Gurney Journey」（色と光・空気遠近法の解説で知られる画家のブログ、英語）',
+      '「カメラアングル」「映画的な構図とライティング」「カット割り・カメラワーク」「空気遠近法とフォグ」「カラーキーとカラーパレット」「光の方向」「露出の三要素」の各ページの参考資料にも追加しました',
+    ],
+    links: [{ to: '/references', label: '参考資料' }, { to: '/technique/camera-angle', label: 'カメラアングル' }, { to: '/technique/atmospheric-perspective', label: '空気遠近法とフォグ' }],
+  },
+  {
     date: '2026-12-01', kind: '改善', title: 'VRChat の設定ファイルと写真の保存先の説明を公式ドキュメントで確認して補足',
     items: [
       '用語「config.json」：最初からあるファイルではなく自分で作ること、PC版だけの機能であること、フォルダの場所の書き方の注意を追記しました',

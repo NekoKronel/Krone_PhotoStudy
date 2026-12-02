@@ -10,11 +10,17 @@ export const references: Reference[] = [
   { id: 'cambridge', name: 'Cambridge in Colour – Tutorials', url: 'https://www.cambridgeincolour.com/tutorials.htm', lang: 'en', group: '写真撮影教材', uses: ['写真理論', '露出', '焦点距離', '被写界深度', '光学'], important: true },
   { id: 'adobe-photo', name: 'Adobe – 写真撮影の基本', url: 'https://www.adobe.com/jp/creativecloud/photography/basics.html', lang: 'ja', group: '写真撮影教材', uses: ['初心者向け撮影技法', '構図', '背景ボケ'] },
   { id: 'nikon-college', name: 'ニコン カレッジ', url: 'https://nij.nikon.com/learn/nikoncollege/', lang: 'ja', group: '写真撮影教材', uses: ['ポートレート', '風景', '構図', '撮影技術'] },
+  { id: 'canon-tips', name: 'キヤノン – 撮影テクニック特集', url: 'https://personal.canon.jp/articles/tips', lang: 'ja', group: '写真撮影教材', uses: ['光の向き', '自然光', 'ライティング', '被写体別の撮り方'] },
+  { id: 'sony-alpha', name: 'ソニー – もっとαを楽しむ（撮影テクニック）', url: 'https://www.sony.jp/ichigan/community/', lang: 'ja', group: '写真撮影教材', uses: ['露出', 'ピント', '夜景', '被写体別の撮り方'] },
   // ライティング
   { id: 'strobist', name: 'Strobist', url: 'https://strobist.blogspot.com/', lang: 'en', group: 'ライティング教材', uses: ['光源の配置', 'キーライト', 'フィルライト', '光の硬さ'], important: true },
+  // 映画・映像
+  { id: 'studiobinder-shots', name: 'StudioBinder – Camera Shots（ショットの種類）', url: 'https://www.studiobinder.com/blog/ultimate-guide-to-camera-shots/', lang: 'en', group: '映画・映像教材', uses: ['ショットサイズ', '寄り・引き', 'カメラワーク', 'ショットリスト'] },
+  { id: 'studiobinder-angles', name: 'StudioBinder – Camera Angles（カメラアングル）', url: 'https://www.studiobinder.com/blog/types-of-camera-shot-angles-in-film/', lang: 'en', group: '映画・映像教材', uses: ['アイレベル', 'ローアングル', 'ハイアングル', 'ダッチアングル'] },
   // イラスト
   { id: 'clip-tips', name: 'CLIP STUDIO TIPS', url: 'https://tips.clip-studio.com/ja-jp/', lang: 'ja', group: 'イラスト・コンセプトアート教材', uses: ['構図', 'シルエット', 'ポーズ', '色彩設計', '光と影', '背景美術'], important: true },
   { id: 'proko', name: 'Proko', url: 'https://www.proko.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['人体', 'ジェスチャー', 'シルエット', '光と影'], important: true },
+  { id: 'gurney', name: 'Gurney Journey（James Gurney）', url: 'https://gurneyjourney.blogspot.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['色と光', '空気遠近法', '色温度', '配色の制限'] },
   { id: 'ctrlpaint', name: 'Ctrl+Paint', url: 'https://www.ctrlpaint.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['明暗', '色彩', '形状', 'デジタルペイント'] },
   // 編集
   { id: 'lightroom', name: 'Adobe Lightroom チュートリアル', url: 'https://helpx.adobe.com/jp/lightroom-cc/tutorials.html', lang: 'ja', group: '画像編集教材', uses: ['露出', '色彩', 'トーン'] },

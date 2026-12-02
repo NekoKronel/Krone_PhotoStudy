@@ -214,7 +214,7 @@ export const techniques2: Technique[] = [
     relatedTerms: ['high-angle', 'low-angle', 'eye-level', 'dutch-angle', 'horizon-line'],
     relatedGames: ['g02'],
     quiz: [{ id: 'q-ang-1', q: 'キャラクターを「威厳があり強く」見せたい。適したアングルは？', choices: ['ハイアングル', 'ローアングル', '真上からの俯瞰', 'カメラを少しだけ傾ける'], answer: 1, explain: '見上げるローアングルは被写体を大きく強く見せます。' }],
-    referenceIds: ['nikon-college', 'clip-tips'],
+    referenceIds: ['nikon-college', 'clip-tips', 'studiobinder-angles'],
   },
   {
     id: 'perspective-drawing',
