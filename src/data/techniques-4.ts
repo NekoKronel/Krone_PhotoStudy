@@ -64,7 +64,7 @@ export const techniques4: Technique[] = [
     relatedTerms: ['cinematic-ratio', 'low-key', 'color-grading', 'shot-size', 'visual-storytelling'],
     relatedGames: ['g08'],
     quiz: [{ id: 'q-cin-1', q: '「動機のある光」とは？', choices: ['理由なく明るい光', '窓や街灯など、画面内に光源としての理由がある光', 'カメラのフラッシュ', '編集で足した光'], answer: 1, explain: '映画では、光に画面内の理由（窓・ランプなど）があると、自然で説得力のある照明になります。' }],
-    referenceIds: ['resolve', 'strobist'],
+    referenceIds: ['resolve', 'strobist', 'studiobinder-shots'],
   },
   {
     id: 'shot-list',
@@ -93,7 +93,7 @@ export const techniques4: Technique[] = [
     relatedTerms: ['cut', 'camera-work', 'establishing-shot', 'shot-size', 'vrc-stream', 'vrc-dolly'],
     relatedGames: ['g08'],
     quiz: [{ id: 'q-shot-1', q: 'ドリーイン（ゆっくり被写体に寄る）が一般的に表すものは？', choices: ['孤独や終わり', '感情の高まりや集中', '場所の紹介', '時間の経過'], answer: 1, explain: 'ゆっくり寄るカメラは、観客の意識を被写体に集中させ、感情の高まりを表現します。' }],
-    referenceIds: ['resolve'],
+    referenceIds: ['resolve', 'studiobinder-shots'],
   },
 
   // ---------- VRChat ----------
