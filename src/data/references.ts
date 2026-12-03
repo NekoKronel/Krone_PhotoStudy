@@ -17,9 +17,13 @@ export const references: Reference[] = [
   // 映画・映像
   { id: 'studiobinder-shots', name: 'StudioBinder – Camera Shots（ショットの種類）', url: 'https://www.studiobinder.com/blog/ultimate-guide-to-camera-shots/', lang: 'en', group: '映画・映像教材', uses: ['ショットサイズ', '寄り・引き', 'カメラワーク', 'ショットリスト'] },
   { id: 'studiobinder-angles', name: 'StudioBinder – Camera Angles（カメラアングル）', url: 'https://www.studiobinder.com/blog/types-of-camera-shot-angles-in-film/', lang: 'en', group: '映画・映像教材', uses: ['アイレベル', 'ローアングル', 'ハイアングル', 'ダッチアングル'] },
+  { id: 'asc', name: 'American Cinematographer（ASC）', url: 'https://theasc.com/', lang: 'en', group: '映画・映像教材', uses: ['撮影監督の解説', '映画のライティング', '画作り', 'カラーグレーディング'] },
+  // 色彩
+  { id: 'konica-color', name: 'コニカミノルタ – 色色雑学', url: 'https://www.konicaminolta.jp/instruments/knowledge/color/', lang: 'ja', group: '色彩教材', uses: ['色の三属性', '色の見え方', '光と色', '色の数値化'] },
   // イラスト
   { id: 'clip-tips', name: 'CLIP STUDIO TIPS', url: 'https://tips.clip-studio.com/ja-jp/', lang: 'ja', group: 'イラスト・コンセプトアート教材', uses: ['構図', 'シルエット', 'ポーズ', '色彩設計', '光と影', '背景美術'], important: true },
   { id: 'proko', name: 'Proko', url: 'https://www.proko.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['人体', 'ジェスチャー', 'シルエット', '光と影'], important: true },
+  { id: 'line-of-action', name: 'Line of Action', url: 'https://line-of-action.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['ジェスチャードローイング', '人体のポーズ', '時間を区切った練習'] },
   { id: 'gurney', name: 'Gurney Journey（James Gurney）', url: 'https://gurneyjourney.blogspot.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['色と光', '空気遠近法', '色温度', '配色の制限'] },
   { id: 'ctrlpaint', name: 'Ctrl+Paint', url: 'https://www.ctrlpaint.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['明暗', '色彩', '形状', 'デジタルペイント'] },
   // 編集

@@ -64,7 +64,7 @@ export const techniques4: Technique[] = [
     relatedTerms: ['cinematic-ratio', 'low-key', 'color-grading', 'shot-size', 'visual-storytelling'],
     relatedGames: ['g08'],
     quiz: [{ id: 'q-cin-1', q: '「動機のある光」とは？', choices: ['理由なく明るい光', '窓や街灯など、画面内に光源としての理由がある光', 'カメラのフラッシュ', '編集で足した光'], answer: 1, explain: '映画では、光に画面内の理由（窓・ランプなど）があると、自然で説得力のある照明になります。' }],
-    referenceIds: ['resolve', 'strobist', 'studiobinder-shots'],
+    referenceIds: ['resolve', 'strobist', 'studiobinder-shots', 'asc'],
   },
   {
     id: 'shot-list',
@@ -304,7 +304,7 @@ export const techniques4: Technique[] = [
     relatedTerms: ['color-grading', 'color-correction', 'teal-orange', 'lut'],
     relatedGames: ['g10'],
     quiz: [{ id: 'q-cg-1', q: 'カラーグレーディングの前にすべきことは？', choices: ['シャープネスをかける', '基本補正（カラーコレクション）で正しい状態に整える', 'ビネットをかける', '解像度を下げる'], answer: 1, explain: '先に正しい状態に整えてから雰囲気づくりをすると、狙った色を作りやすくなります。' }],
-    referenceIds: ['resolve', 'lightroom'],
+    referenceIds: ['resolve', 'lightroom', 'asc'],
   },
   {
     id: 'finishing',
