@@ -276,7 +276,7 @@ export const techniques2: Technique[] = [
     relatedTerms: ['line-of-action', 'gesture', 'contrapposto'],
     relatedGames: ['g05', 'g12'],
     quiz: [{ id: 'q-loa-1', q: 'ラインオブアクションが「まっすぐな直線」だと、ポーズはどう見える？', choices: ['躍動的', '硬く棒立ちに見える', '優雅', '不安定'], answer: 1, explain: '直線のラインは動きを感じさせず、硬い印象になります。C字やS字の曲線が生命感を生みます。' }],
-    referenceIds: ['proko', 'clip-tips'],
+    referenceIds: ['proko', 'clip-tips', 'line-of-action'],
   },
   {
     id: 'silhouette',
@@ -337,7 +337,7 @@ export const techniques2: Technique[] = [
     relatedTerms: ['contrapposto', 'center-of-gravity'],
     relatedGames: ['g05', 'g12'],
     quiz: [{ id: 'q-wb2-1', q: 'コントラポストで、体重を乗せた足の側の腰はどうなる？', choices: ['下がる', '上がる', '変わらない', '前に出る'], answer: 1, explain: '支える足の側の腰が上がり、肩は反対に傾きます。' }],
-    referenceIds: ['proko', 'clip-tips'],
+    referenceIds: ['proko', 'clip-tips', 'line-of-action'],
   },
   {
     id: 'gaze-direction',

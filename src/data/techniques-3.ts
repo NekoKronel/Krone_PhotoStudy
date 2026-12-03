@@ -183,7 +183,7 @@ export const techniques3: Technique[] = [
     relatedTerms: ['hue', 'brightness', 'saturation', 'value'],
     relatedGames: ['g04'],
     quiz: [{ id: 'q-ca-1', q: '白黒にしても形を読みやすくするために、最も重要な色の属性は？', choices: ['色相', '明度', '彩度', '色温度'], answer: 1, explain: '白黒写真では明度だけが残ります。明度差がないと形が読みにくくなります。' }],
-    referenceIds: ['ctrlpaint', 'clip-tips'],
+    referenceIds: ['ctrlpaint', 'clip-tips', 'konica-color'],
   },
   {
     id: 'color-harmony',
