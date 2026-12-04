@@ -243,7 +243,7 @@ export const techniques2: Technique[] = [
     relatedTerms: ['perspective', 'vanishing-point', 'horizon-line', 'one-point', 'two-point', 'three-point'],
     relatedGames: ['g02', 'g13'],
     quiz: [{ id: 'q-persp-1', q: '一点透視・二点透視の消失点は、どの線上にある？', choices: ['画面の端', 'アイレベル（水平線）', '被写体の足元', '画面の対角線'], answer: 1, explain: '水平方向の奥行きの線の消失点は、すべてカメラの目の高さ（アイレベル）上にあります。' }],
-    referenceIds: ['clip-tips', 'ctrlpaint'],
+    referenceIds: ['clip-tips', 'ctrlpaint', 'krita-docs'],
   },
 
   // ---------- ポージング ----------

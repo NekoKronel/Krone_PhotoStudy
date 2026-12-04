@@ -123,7 +123,7 @@ export const techniques3: Technique[] = [
     relatedTerms: ['value', 'value-structure', 'grayscale', 'form-shadow', 'cast-shadow', 'ambient-occlusion', 'halftone'],
     relatedGames: ['g11', 'g07'],
     quiz: [{ id: 'q-val-1', q: 'キャストシャドウとは？', choices: ['物自体の光の当たらない面', '物が他の面に落とす影', '瞳に映る光', '画面周辺の暗さ'], answer: 1, explain: 'キャストシャドウは、物が光を遮って床や壁など他の面に落とす影です。' }],
-    referenceIds: ['ctrlpaint', 'proko', 'clip-tips'],
+    referenceIds: ['ctrlpaint', 'proko', 'clip-tips', 'krita-docs'],
   },
   {
     id: 'backlight',
