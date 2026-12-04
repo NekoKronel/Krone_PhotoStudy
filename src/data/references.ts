@@ -26,10 +26,12 @@ export const references: Reference[] = [
   { id: 'line-of-action', name: 'Line of Action', url: 'https://line-of-action.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['ジェスチャードローイング', '人体のポーズ', '時間を区切った練習'] },
   { id: 'gurney', name: 'Gurney Journey（James Gurney）', url: 'https://gurneyjourney.blogspot.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['色と光', '空気遠近法', '色温度', '配色の制限'] },
   { id: 'ctrlpaint', name: 'Ctrl+Paint', url: 'https://www.ctrlpaint.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['明暗', '色彩', '形状', 'デジタルペイント'] },
+  { id: 'krita-docs', name: 'Krita マニュアル（日本語）', url: 'https://docs.krita.org/ja/', lang: 'ja', group: 'イラスト・コンセプトアート教材', uses: ['無料のペイントソフト', '色の基礎', '透視図法', 'デジタルペイント'] },
   // 編集
   { id: 'lightroom', name: 'Adobe Lightroom チュートリアル', url: 'https://helpx.adobe.com/jp/lightroom-cc/tutorials.html', lang: 'ja', group: '画像編集教材', uses: ['露出', '色彩', 'トーン'] },
   { id: 'photoshop', name: 'Adobe Photoshop チュートリアル', url: 'https://helpx.adobe.com/jp/photoshop/tutorials.html', lang: 'ja', group: '画像編集教材', uses: ['レタッチ', '合成', 'マスク', 'レイヤー'] },
   { id: 'resolve', name: 'DaVinci Resolve', url: 'https://www.blackmagicdesign.com/jp/products/davinciresolve', lang: 'ja', group: '画像編集教材', uses: ['カラーグレーディング', '映像編集'] },
+  { id: 'gimp-docs', name: 'GIMP ユーザーマニュアル（日本語）', url: 'https://docs.gimp.org/3.2/ja/', lang: 'ja', group: '画像編集教材', uses: ['無料の編集ソフト', 'レベル・トーンカーブ', '色の補正', 'レイヤー'] },
   // 作例
   { id: '1x', name: '1X', url: 'https://1x.com/', lang: 'en', group: '写真作品・作例サイト', uses: ['芸術写真', 'ポートレート', '光と影'] },
   { id: '500px', name: '500px', url: 'https://500px.com/', lang: 'en', group: '写真作品・作例サイト', uses: ['作品研究', '色彩', '構図'] },

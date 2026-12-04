@@ -13,6 +13,15 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
+    date: '2026-12-04', kind: '追加', title: '参考資料に無料ソフト（GIMP・Krita）の日本語マニュアルを追加',
+    items: [
+      '画像編集：GIMP の公式ユーザーマニュアル（日本語）。有料ソフトを使わずに明るさ・色・トーンカーブの調整を学べます',
+      'イラスト：Krita の公式マニュアル（日本語、一部英語）。ペイントの基本や色・透視図法の考え方の解説があります',
+      '「基本補正」「トーンカーブ」「パースと透視図法」「明暗設計」の各ページの参考資料にも追加しました',
+    ],
+    links: [{ to: '/references', label: '参考資料' }, { to: '/technique/tone-curve', label: 'トーンカーブ' }, { to: '/technique/perspective-drawing', label: 'パースと透視図法' }],
+  },
+  {
     date: '2026-12-03', kind: '追加', title: '参考資料に色彩・ポーズ・映画撮影の教材サイトを追加',
     items: [
       '色彩：コニカミノルタ「色色雑学」（色の三属性や色の見え方を、色を測る機器のメーカーが解説。日本語）。参考資料に「色彩教材」の分類を追加しました',

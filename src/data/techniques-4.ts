@@ -246,7 +246,7 @@ export const techniques4: Technique[] = [
     relatedTerms: ['histogram', 'shadow', 'highlight-adjust', 'exposure', 'color-correction'],
     relatedGames: [],
     quiz: [{ id: 'q-bta-1', q: 'ヒストグラムの右端に大きな山が張り付いている。何が起きている可能性がある？', choices: ['黒つぶれ', '白飛び', 'ノイズ', 'ピンボケ'], answer: 1, explain: 'ヒストグラムの右端は最も明るい部分。そこに山が張り付いていると白飛びしている可能性があります。' }],
-    referenceIds: ['lightroom', 'cambridge'],
+    referenceIds: ['lightroom', 'cambridge', 'gimp-docs'],
   },
   {
     id: 'tone-curve',
@@ -275,7 +275,7 @@ export const techniques4: Technique[] = [
     relatedTerms: ['tone-curve', 'contrast'],
     relatedGames: [],
     quiz: [{ id: 'q-tc-1', q: 'トーンカーブの左下（黒）を持ち上げるとどうなる？', choices: ['黒が締まる', '黒が浮いてマットな印象になる', '白飛びする', '彩度が上がる'], answer: 1, explain: '最も暗い部分の出力を明るくすると、真っ黒がなくなりマットなフィルム風になります。' }],
-    referenceIds: ['lightroom', 'photoshop'],
+    referenceIds: ['lightroom', 'photoshop', 'gimp-docs'],
   },
   {
     id: 'color-grading',
