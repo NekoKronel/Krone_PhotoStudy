@@ -123,7 +123,7 @@ export const techniques3: Technique[] = [
     relatedTerms: ['value', 'value-structure', 'grayscale', 'form-shadow', 'cast-shadow', 'ambient-occlusion', 'halftone'],
     relatedGames: ['g11', 'g07'],
     quiz: [{ id: 'q-val-1', q: 'キャストシャドウとは？', choices: ['物自体の光の当たらない面', '物が他の面に落とす影', '瞳に映る光', '画面周辺の暗さ'], answer: 1, explain: 'キャストシャドウは、物が光を遮って床や壁など他の面に落とす影です。' }],
-    referenceIds: ['ctrlpaint', 'proko', 'clip-tips', 'krita-docs'],
+    referenceIds: ['ctrlpaint', 'proko', 'clip-tips', 'krita-docs', 'tate-terms'],
   },
   {
     id: 'backlight',
@@ -212,7 +212,7 @@ export const techniques3: Technique[] = [
     relatedTerms: ['complementary', 'analogous', 'color-harmony', 'hue', 'teal-orange'],
     relatedGames: ['g04', 'g10'],
     quiz: [{ id: 'q-ch-1', q: '補色の組み合わせとして正しいのは？', choices: ['青と紫', '青とオレンジ', '赤とピンク', '黄色と黄緑'], answer: 1, explain: '青とオレンジは色相環で正反対にある補色の関係です。' }],
-    referenceIds: ['ctrlpaint', 'clip-tips'],
+    referenceIds: ['ctrlpaint', 'clip-tips', 'tate-terms'],
   },
   {
     id: 'color-ratio',

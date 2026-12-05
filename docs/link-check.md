@@ -1,6 +1,6 @@
 # 参考資料・外部リンクの確認結果
 
-- 確認日：2026-12-04（日本時間）／定期調査（毎日）
+- 確認日：2026-12-05（日本時間）／定期調査（毎日）
 - 判定：404・410・DNS失敗・別サイトへの恒久的な移転だけを「リンク切れ・移転」とする。401・403・405・429 や Cloudflare / Akamai などの応答は「自動では確認できない」（ブラウザでは開ける可能性が高い）
 - 検索リンク（BOOTH・Unsplash・Pexels）は代表的な検索語1つで確認
 
@@ -28,6 +28,7 @@
 | https://www.konicaminolta.jp/instruments/knowledge/color/ | 200 | 正常 |
 | https://www.blackmagicdesign.com/jp/products/davinciresolve | 200 | 正常 |
 | https://www.cambridgeincolour.com/tutorials.htm | 403 | 自動では確認できない |
+| https://www.tate.org.uk/art/art-terms | 200 | 正常 |
 | https://www.ctrlpaint.com/ | 200 | 正常 |
 | https://www.pexels.com/ja-jp/ | 403 | 自動では確認できない |
 | https://www.proko.com/ | 405 | 自動では確認できない |
@@ -38,9 +39,9 @@
 | https://unsplash.com/s/photos/portrait | 307（同じサイト内のボット確認ページへ転送） | 自動では確認できない |
 | https://www.pexels.com/ja-jp/search/portrait/ | 403 | 自動では確認できない |
 
-集計：31件中 正常 19件・リンク切れ・移転 0件・自動では確認できない 12件
+集計：32件中 正常 20件・リンク切れ・移転 0件・自動では確認できない 12件
 
-## 前回（2026-12-03）からの変化
+## 前回（2026-12-04）からの変化
 
 - 既存のリンクの状態は変化なし（リンク切れ・移転なし）
-- 出典元の候補として2件（GIMP・Krita の日本語の公式マニュアル）を追加し、正常に開けることを確認
+- 出典元の候補としてテート美術館の美術用語集を追加し、正常に開けることを確認。Smarthistory は Cloudflare の確認画面（403）で自動では開けないため見送り
