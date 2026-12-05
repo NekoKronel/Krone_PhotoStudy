@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
+    date: '2026-12-05', kind: '追加', title: '参考資料にテート美術館の美術用語集を追加',
+    items: [
+      'イラスト・美術：英国の国立美術館テートの「Art Terms」（明暗法・補色など、絵画や写真の用語を作品の例とともに解説。英語）',
+      '「明暗設計」「色彩調和」の各ページの参考資料にも追加しました',
+    ],
+    links: [{ to: '/references', label: '参考資料' }, { to: '/technique/value-structure', label: '明暗設計' }, { to: '/technique/color-harmony', label: '色彩調和' }],
+  },
+  {
     date: '2026-12-04', kind: '追加', title: '参考資料に無料ソフト（GIMP・Krita）の日本語マニュアルを追加',
     items: [
       '画像編集：GIMP の公式ユーザーマニュアル（日本語）。有料ソフトを使わずに明るさ・色・トーンカーブの調整を学べます',

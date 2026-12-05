@@ -27,6 +27,7 @@ export const references: Reference[] = [
   { id: 'gurney', name: 'Gurney Journey（James Gurney）', url: 'https://gurneyjourney.blogspot.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['色と光', '空気遠近法', '色温度', '配色の制限'] },
   { id: 'ctrlpaint', name: 'Ctrl+Paint', url: 'https://www.ctrlpaint.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['明暗', '色彩', '形状', 'デジタルペイント'] },
   { id: 'krita-docs', name: 'Krita マニュアル（日本語）', url: 'https://docs.krita.org/ja/', lang: 'ja', group: 'イラスト・コンセプトアート教材', uses: ['無料のペイントソフト', '色の基礎', '透視図法', 'デジタルペイント'] },
+  { id: 'tate-terms', name: 'Tate – Art Terms（美術用語集）', url: 'https://www.tate.org.uk/art/art-terms', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['美術用語', '明暗法（キアロスクーロ）', '補色', '美術史の背景'] },
   // 編集
   { id: 'lightroom', name: 'Adobe Lightroom チュートリアル', url: 'https://helpx.adobe.com/jp/lightroom-cc/tutorials.html', lang: 'ja', group: '画像編集教材', uses: ['露出', '色彩', 'トーン'] },
   { id: 'photoshop', name: 'Adobe Photoshop チュートリアル', url: 'https://helpx.adobe.com/jp/photoshop/tutorials.html', lang: 'ja', group: '画像編集教材', uses: ['レタッチ', '合成', 'マスク', 'レイヤー'] },
