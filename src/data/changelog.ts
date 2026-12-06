@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
+    date: '2026-12-06', kind: '改善', title: '用語「硬い光」「柔らかい光」の説明を正確に',
+    items: [
+      '光の硬さは光源そのものの大きさではなく「被写体から見た光源の大きさ」で決まることが、用語の短い説明でも分かるようにしました（技法ページ「光の硬さ・柔らかさと反射光」の本文と同じ考え方です）',
+    ],
+    links: [{ to: '/technique/hard-soft-light', label: '光の硬さ・柔らかさと反射光' }, { to: '/glossary', label: '用語集' }],
+  },
+  {
     date: '2026-12-05', kind: '追加', title: '参考資料にテート美術館の美術用語集を追加',
     items: [
       'イラスト・美術：英国の国立美術館テートの「Art Terms」（明暗法・補色など、絵画や写真の用語を作品の例とともに解説。英語）',
