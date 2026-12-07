@@ -13,6 +13,14 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
+    date: '2026-12-07', kind: '追加', title: '参考資料に 3DCG のカメラの解説（Blender マニュアル）を追加',
+    items: [
+      '3DCG：Blender の公式マニュアルの「カメラ」（日本語）。3D空間のカメラの焦点距離・センサーサイズ・被写界深度の仕組みが分かり、VRChat のような3D空間での撮影を考える助けになります。参考資料に「3DCG教材」の分類を追加しました',
+      '「焦点距離と画角」「VRChatのフォーカスと被写界深度」の各ページの参考資料にも追加しました',
+    ],
+    links: [{ to: '/references', label: '参考資料' }, { to: '/technique/focal-length', label: '焦点距離と画角' }, { to: '/technique/vrc-focus-dof', label: 'VRChatのフォーカスと被写界深度' }],
+  },
+  {
     date: '2026-12-06', kind: '改善', title: '用語「硬い光」「柔らかい光」の説明を正確に',
     items: [
       '光の硬さは光源そのものの大きさではなく「被写体から見た光源の大きさ」で決まることが、用語の短い説明でも分かるようにしました（技法ページ「光の硬さ・柔らかさと反射光」の本文と同じ考え方です）',

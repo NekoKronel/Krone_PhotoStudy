@@ -155,7 +155,7 @@ export const techniques4: Technique[] = [
     relatedTerms: ['vrc-focus', 'depth-of-field', 'bokeh', 'focus'],
     relatedGames: ['g06'],
     quiz: [{ id: 'q-vfd-1', q: 'VRChatのボケで、髪の毛先の周りが不自然になりやすい理由は？', choices: ['カメラのISOが高いから', '深度情報を使った画像処理で、半透明部分の深度が曖昧になるから', 'ホワイトバランスがずれているから', '解像度が低いから'], answer: 1, explain: '3DCGのボケは深度に基づく画像処理なので、半透明・細い部分では深度が曖昧になり境界が破綻しやすくなります。' }],
-    referenceIds: ['vrc-wiki-camera', 'cambridge'],
+    referenceIds: ['vrc-wiki-camera', 'cambridge', 'blender-camera'],
   },
   {
     id: 'vrc-drone-dolly',
