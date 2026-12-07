@@ -18,6 +18,8 @@ export const references: Reference[] = [
   { id: 'studiobinder-shots', name: 'StudioBinder – Camera Shots（ショットの種類）', url: 'https://www.studiobinder.com/blog/ultimate-guide-to-camera-shots/', lang: 'en', group: '映画・映像教材', uses: ['ショットサイズ', '寄り・引き', 'カメラワーク', 'ショットリスト'] },
   { id: 'studiobinder-angles', name: 'StudioBinder – Camera Angles（カメラアングル）', url: 'https://www.studiobinder.com/blog/types-of-camera-shot-angles-in-film/', lang: 'en', group: '映画・映像教材', uses: ['アイレベル', 'ローアングル', 'ハイアングル', 'ダッチアングル'] },
   { id: 'asc', name: 'American Cinematographer（ASC）', url: 'https://theasc.com/', lang: 'en', group: '映画・映像教材', uses: ['撮影監督の解説', '映画のライティング', '画作り', 'カラーグレーディング'] },
+  // 3DCG
+  { id: 'blender-camera', name: 'Blender マニュアル – カメラ（日本語）', url: 'https://docs.blender.org/manual/ja/latest/render/cameras.html', lang: 'ja', group: '3DCG教材', uses: ['3DCGのカメラ', '焦点距離とセンサーサイズ', '被写界深度', '透視投影と平行投影'] },
   // 色彩
   { id: 'konica-color', name: 'コニカミノルタ – 色色雑学', url: 'https://www.konicaminolta.jp/instruments/knowledge/color/', lang: 'ja', group: '色彩教材', uses: ['色の三属性', '色の見え方', '光と色', '色の数値化'] },
   // イラスト

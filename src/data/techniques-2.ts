@@ -155,7 +155,7 @@ export const techniques2: Technique[] = [
       { id: 'q-fl-1', q: '3DCGでFOV（視野角）の数値を大きくすると？', choices: ['望遠になる', '広角になる', '暗くなる', 'ボケる'], answer: 1, explain: 'FOVは写る角度。大きいほど広い範囲が写る＝広角です。' },
       { id: 'q-fl-2', q: '顔の歪みを抑えたポートレートを撮る基本は？', choices: ['広角で顔に近づく', '望遠気味にしてカメラを離す', 'FOVを最大にする', 'カメラを傾ける'], answer: 1, explain: '被写体から離れるほど遠近の誇張が減り、顔が自然に写ります。' },
     ],
-    referenceIds: ['cambridge', 'adobe-photo'],
+    referenceIds: ['cambridge', 'adobe-photo', 'blender-camera'],
   },
   {
     id: 'compression',
