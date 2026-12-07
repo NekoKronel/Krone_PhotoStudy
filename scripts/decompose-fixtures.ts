@@ -32,7 +32,28 @@ const texture = (seed: number) => { const r = rng(seed); const v = Array.from({ 
 
 const W = 480, H = 320
 
-export const fixtures: Record<string, { img: () => Img; expect: string[]; forbid?: string[] }> = {
+/** イラスト風の人物：領域ごとに平らに塗り（line なら境目に暗い主線）、gradient なら面の中をなだらかに塗る */
+function illustFigure(opts: { line: boolean; gradient: boolean }): Img {
+  const label = (x: number, y: number): number => {
+    const hx = (x - 240) / 55, hy = (y - 110) / 62
+    if (hx * hx + hy * hy <= 1) return x > 250 ? 2 : 1 // 顔（右側は影）
+    if (y > 75 && y < 120 && Math.abs(x - 240) < 75 && (y - 75) < 40 - Math.abs(x - 240) * 0.2) return 3 // 髪
+    if (y >= 165 && y < 320 && Math.abs(x - 240) < 70 + (y - 165) * 0.3) return x > 255 ? 5 : 4 // 体（右側は影）
+    return 0
+  }
+  const pal: RGB[] = [[236, 232, 222], [242, 208, 182], [214, 170, 150], [92, 70, 128], [120, 150, 210], [90, 112, 170]]
+  return canvas(W, H, (x, y) => {
+    const l = label(x, y)
+    if (opts.line && [[1, 0], [0, 1], [1, 1]].some(([dx, dy]) => { const m = label(x + dx, y + dy); return m !== l && !((l === 1 && m === 2) || (l === 2 && m === 1) || (l === 4 && m === 5) || (l === 5 && m === 4)) })) return [38, 30, 44]
+    let c = pal[l === 2 ? 1 : l === 5 ? 4 : l]
+    if (opts.gradient && l !== 0) { const t = Math.sin(x / 22) * 0.25 + Math.cos(y / 30) * 0.15; c = c.map((v) => Math.max(0, Math.min(255, v * (0.8 + t)))) as RGB }
+    else if (!opts.gradient && (l === 2 || l === 5)) c = pal[l]
+    if (opts.gradient && l === 0) { const t = y / H; c = [200 - t * 60, 210 - t * 50, 230 - t * 30] }
+    return c
+  })
+}
+
+export const fixtures: Record<string, { img: () => Img; expect: string[]; forbid?: string[]; kind?: 'photo' | 'illust'; expectText?: Record<string, string>; maxCertainty?: Record<string, 'estimate'> }> = {
   // 夕焼けの空を背に、三分割の右交点付近に暗い人物。輪郭に明るい縁
   backlit: {
     expect: ['light-back', 'comp-thirds', 'il-silhouette', 'color-warm'], forbid: ['fx-fisheye', 'fx-reflection'],
@@ -115,5 +136,27 @@ export const fixtures: Record<string, { img: () => Img; expect: string[]; forbid
   noise: {
     expect: [], forbid: ['fx-fisheye', 'fx-reflection', 'comp-symmetry', 'fx-tiltshift', 'fx-panorama', 'fx-vignette', 'depth-bokeh'],
     img: () => { const r = rng(5); return canvas(W, H, () => { const v = r() * 255; return [v, v * 0.8 + 20, v * 0.6 + 40] }) },
+  },
+  // イラストとして分析：主線とアニメ塗り
+  celIllust: {
+    kind: 'illust', expect: ['il-lineart', 'il-shading'], expectText: { 'il-shading': 'アニメ塗り' },
+    img: () => illustFigure({ line: true, gradient: false }),
+  },
+  // イラストとして分析：線のないグラデーションの塗り
+  paintIllust: {
+    kind: 'illust', expect: ['il-shading'], forbid: ['il-lineart'], expectText: { 'il-shading': 'グラデーション' },
+    img: () => illustFigure({ line: false, gradient: true }),
+  },
+  // 同じ絵でも写真として分析すると、イラスト専用の判定（主線・塗り方）は出さない
+  celAsPhoto: {
+    expect: [], forbid: ['il-lineart', 'il-shading'],
+    img: () => illustFigure({ line: true, gradient: false }),
+  },
+  // イラストでは線の曲がりからの魚眼を判定しない
+  fisheyeIllust: { kind: 'illust', expect: [], forbid: ['fx-fisheye'], img: () => fixtures.fisheye.img() },
+  // イラストではボケを「描き方」として読み替え、確度は推定まで
+  bokehIllust: {
+    kind: 'illust', expect: ['depth-bokeh'], expectText: { 'depth-bokeh': '描' }, maxCertainty: { 'depth-bokeh': 'estimate' },
+    img: () => fixtures.bokeh.img(),
   },
 }

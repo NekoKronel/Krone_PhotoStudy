@@ -190,8 +190,17 @@ function corr(a: number[], b: number[]) {
 // ---------------------------------------------------------------- 本体
 /** 調整用の内部値（テストスクリプトで表示する） */
 export const debugInfo: Record<string, number> = {}
-export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
+export type ImageKind = 'photo' | 'illust'
+/**
+ * 画像を分解する。kind が 'illust'（イラスト）のときは、
+ * ・レンズ・カメラ由来の所見（広角・望遠・ボケ・周辺減光・フレアなど）を「そう見える描き方」として読み替え、確度を「推定」までにする
+ * ・手描きの線の曲がりと区別できないため、線の曲がりからの魚眼の判定をしない（円形の画面だけ判定する）
+ * ・主線（輪郭線）と塗り方（アニメ塗り／グラデーションの多い塗り）を判定する
+ * ・撮影機材・ワールド・照明設定など、イラストには当てはまらない「判断困難」の項目を出さない
+ */
+export function decompose(data: ImageData, layers?: LayerId[], kind: ImageKind = 'photo'): Decomposition {
   const want = (l: LayerId) => !layers || layers.includes(l)
+  const illust = kind === 'illust'
   const base = analyzePixels(data)
   const { width: w, height: h, data: d } = data
   const N = w * h
@@ -472,7 +481,7 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
     if (shot === 'close') add({ id: 'cam-close', layer: 'camera', certainty: 'estimate', score: faceH !== null ? Math.min(1, faceH * 2) : subjArea, result: '主役が画面の大きな割合を占めており、被写体に近づいた「寄り」の距離感です。', evidence: distWhy, shapes: [subjRect] })
     else if (shot === 'long') add({ id: 'cam-long', layer: 'camera', certainty: 'estimate', score: faceH !== null ? 0.7 : 1 - subjArea * 10, result: '主役が小さく、周囲の空間が広く写った「引き」の距離感です。', evidence: distWhy, shapes: [subjRect] })
     else add({ id: 'cam-medium', layer: 'camera', certainty: 'estimate', score: 0.4, result: '主役と周囲の空間が両方見える、中くらいの距離感です。', evidence: distWhy, shapes: [subjRect] })
-    unknown.push({ id: 'lens', why: '正確な焦点距離・カメラの位置は、完成画像からは確定できません（広角・望遠「らしさ」の推定のみ）。' })
+    if (!illust) unknown.push({ id: 'lens', why: '正確な焦点距離・カメラの位置は、完成画像からは確定できません（広角・望遠「らしさ」の推定のみ）。' })
   }
 
   // ======================================================== C. 光と影
@@ -573,7 +582,7 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
     if (base.key === 'ハイキー') add({ id: 'light-highkey', layer: 'light', certainty: base.meanLuma > 0.72 ? 'high' : 'estimate', score: base.meanLuma,
       result: `画面全体が明るく（平均の明るさ ${pct(base.meanLuma)}）、ハイキーの表現です。軽さ・柔らかさ・清潔感が出やすい明るさです。${base.clipHigh > 0.03 ? `白飛びしている部分が約${pct(base.clipHigh)}あります。` : ''}`,
       evidence: `平均輝度 ${base.meanLuma.toFixed(2)}、白飛び ${pct(base.clipHigh)}`, shapes: [] })
-    unknown.push({ id: 'light-setting', why: 'ワールドのライト設定・アバターのシェーダー設定など、撮影時の正確な照明設定は画像からは確定できません。' })
+    if (!illust) unknown.push({ id: 'light-setting', why: 'ワールドのライト設定・アバターのシェーダー設定など、撮影時の正確な照明設定は画像からは確定できません。' })
   }
 
   // ======================================================== D. 色彩
@@ -735,10 +744,11 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
     const qOk = qT.filter((t, k) => qN[k] > 0 && t / qN[k] > 0.12).length >= 3
     const tangFrac = tot ? tang / tot : 0, tangAllFrac = totAll ? tangAll / totAll : 0
     if (circular) add({ id: 'fx-fisheye', layer: 'fx', certainty: 'high', score: 1, result: '画面の四隅が黒く、円形に写った画像です。円周魚眼、または画像処理による円形の魚眼風表現が使われている可能性が高いです（実際の機材やギミックは画像からは判断できません）。', evidence: `四隅の平均輝度 ${cs.map((c) => c.m.toFixed(2)).join('・')}`, shapes: [{ t: 'circle', x: 0.5, y: 0.5, r: 0.5, label: '写っている円' }] })
-    else if (totN > 250 && tangFrac > 0.22 && qOk && shot !== 'close') add({ id: 'fx-fisheye', layer: 'fx', certainty: 'estimate', score: Math.min(1, tangFrac),
+    else if (!illust && totN > 250 && tangFrac > 0.22 && qOk && shot !== 'close') add({ id: 'fx-fisheye', layer: 'fx', certainty: 'estimate', score: Math.min(1, tangFrac),
       result: '画面の周辺で線が中心を囲むように曲がって見えます。魚眼レンズ、または画像処理による魚眼風の歪曲表現が使われている可能性があります。',
       evidence: `周辺部（斜め方向）の輪郭が中心を囲む向きにそろう度合い ${tangFrac.toFixed(2)}（通常の写真では 0 前後、中心へ向かう線が多いと負）`, shapes: [{ t: 'circle', x: 0.5, y: 0.5, r: 0.42, label: '歪みが出やすい周辺部' }] })
-    if (!circular && shot === 'close') unknown.push({ id: 'fx-fisheye-close', why: '主役が画面の大部分を占める寄りの写真のため、髪や顔の丸い輪郭と区別できず、魚眼（周辺の歪み）かどうかは判断していません。背景の直線が曲がっているかを目で確認してください。' })
+    if (!circular && illust) unknown.push({ id: 'fx-fisheye-illust', why: 'イラストの線は手描きで曲がることが多く、魚眼の歪みと区別できないため、線の曲がりからの魚眼の判定はしていません（円形の画面だけ判定します）。' })
+    else if (!circular && shot === 'close') unknown.push({ id: 'fx-fisheye-close', why: '主役が画面の大部分を占める寄りの写真のため、髪や顔の丸い輪郭と区別できず、魚眼（周辺の歪み）かどうかは判断していません。背景の直線が曲がっているかを目で確認してください。' })
     // パノラマ
     if (aspect >= 2.2 || aspect <= 1 / 2.2) add({ id: 'fx-panorama', layer: 'fx', certainty: 'high', score: 1, result: `画面比率が約${(aspect >= 1 ? aspect : 1 / aspect).toFixed(1)}:1 の非常に${aspect >= 1 ? '横' : '縦'}長の画像です。パノラマ撮影、または大きなトリミングの可能性があります（どちらかは画像だけでは判断できません）。`, evidence: `画像サイズ ${w}×${h}（分析用に縮小）`, shapes: [] })
     // リトルプラネット：正方形に近く、全方向で輪郭が同心円状
@@ -846,7 +856,7 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
     if (bestR > 0.66) add({ id: 'fx-reflection', layer: 'fx', certainty: bestR > 0.78 ? 'high' : 'estimate', score: bestR,
       result: `画面の上下が、高さ約${pct(bestAxis)}の線を境に鏡に映したように似ています。水面・床・ミラーなどへの映り込み（リフレクション）を使った表現の可能性があります。`,
       evidence: `上下反転したときの一致度 ${bestR.toFixed(2)}（明暗と輪郭の平均）`, shapes: [{ t: 'line', x1: 0, y1: r3(bestAxis), x2: 1, y2: r3(bestAxis), dash: true, label: '映り込みの境目（推定）' }] })
-    unknown.push({ id: 'fx-gimmick', why: '使用したカメラ・ギミックの名前、長時間露光や多重露光を実際に使ったかどうかは、完成画像からは確定できません。' })
+    if (!illust) unknown.push({ id: 'fx-gimmick', why: '使用したカメラ・ギミックの名前、長時間露光や多重露光を実際に使ったかどうかは、完成画像からは確定できません。' })
   }
 
   // ======================================================== H. イラスト技法
@@ -873,7 +883,7 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
     for (let i = 0; i < C; i++) { if (inBox(i)) { gi += cellG[i]; gin++ } else { go += cellG[i]; gon++ } }
     const dens = gon && gin ? gi / gin / Math.max(1e-6, go / gon) : 1
     if (dens > 1.5) add({ id: 'il-density', layer: 'illust', certainty: dens > 2.2 ? 'high' : 'estimate', score: Math.min(1, dens / 3),
-      result: `主役の周辺に細部（輪郭）が集まり、周囲は情報が少なめです（密度の差 約${dens.toFixed(1)}倍）。密度のコントロールで主役を目立たせています。`,
+      result: `主役の周辺に細部（輪郭）が集まり、周囲は情報が少なめです（密度の差 ${dens > 10 ? '10倍以上' : `約${dens.toFixed(1)}倍`}）。密度のコントロールで主役を目立たせています。`,
       evidence: '主役の領域と周囲の、セルごとの平均エッジ強度の比', shapes: [{ t: 'cells', mask: cellG.map((g) => (g > meanG * 1.4 ? '1' : '0')).join(''), label: '情報が密な部分' }] })
     const second = (() => { const o = [...sal].map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v); return o.find((p) => Math.hypot((p.i % GW) - (pk % GW), Math.floor(p.i / GW) - Math.floor(pk / GW)) > 5)?.v ?? 0 })()
     if (second < 0.65 && focalContrast > 1.05) add({ id: 'il-focal', layer: 'illust', certainty: second < 0.45 ? 'high' : 'estimate', score: 1 - second,
@@ -892,6 +902,58 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
         add({ id: 'il-flow', layer: 'illust', certainty: 'estimate', score: coh,
           result: '主役の領域の輪郭が斜めの一方向にそろっており、ポーズや形の流れ（ラインオブアクション）が斜めに通っている可能性があります。ポーズそのものは認識していません。',
           evidence: `主役の領域の輪郭の向き 約${Math.round(flow)}°、方向のそろい具合 ${coh.toFixed(2)}`, shapes: [{ t: 'arrow', x1: r3(focus.x - (Math.cos(rad) * L) / 2), y1: r3(focus.y - ((Math.sin(rad) * L) / 2) * aspect), x2: r3(focus.x + (Math.cos(rad) * L) / 2), y2: r3(focus.y + ((Math.sin(rad) * L) / 2) * aspect), label: '流れ' }] })
+      }
+    }
+    if (illust) {
+      // 主線：左右（または上下）2px 先より明らかに暗い、細い暗い線の画素
+      const lineCell = new Float64Array(C)
+      const lm = new Uint8Array(N)
+      for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
+        const i = y * w + x, v = Y[i]
+        if (v > 0.5) continue
+        // 線の幅は 1〜4px 程度を想定し、2px 先と 3px 先の両方で確かめる
+        const dh = Math.max(Math.min(Y[i - 2], Y[i + 2]), x > 2 && x < w - 3 ? Math.min(Y[i - 3], Y[i + 3]) : 0) - v
+        const dv = Math.max(Math.min(Y[i - 2 * w], Y[i + 2 * w]), y > 2 && y < h - 3 ? Math.min(Y[i - 3 * w], Y[i + 3 * w]) : 0) - v
+        if (Math.max(dh, dv) > 0.2) lm[i] = 1
+      }
+      // 細長くつながったものだけを線とみなす（点や小さな模様は除く）：長さ 15px 以上・平均の太さ 3.5px 以下
+      let lineN = 0
+      const stack: number[] = [], comp: number[] = []
+      for (let s0 = 0; s0 < N; s0++) {
+        if (lm[s0] !== 1) continue
+        lm[s0] = 2; stack.push(s0); comp.length = 0
+        let x0 = w, x1 = 0, y0 = h, y1 = 0
+        while (stack.length) {
+          const i = stack.pop()!, x = i % w, y = (i - x) / w
+          comp.push(i); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = i + dy * w + dx; if (j >= 0 && j < N && lm[j] === 1) { lm[j] = 2; stack.push(j) } }
+        }
+        const ext = Math.max(x1 - x0, y1 - y0) + 1
+        if (ext >= 15 && comp.length / ext <= 3.5) for (const i of comp) { lineN++; const x = i % w; lineCell[cell(x, (i - x) / w)]++ }
+      }
+      const lineFrac = lineN / N
+      const lineCells = Array.from(lineCell, (v, i) => v / Math.max(1, cN[i]))
+      const lineSpread = lineCells.filter((v) => v > 0.03).length / C
+      if (lineFrac > 0.004 && lineSpread > 0.04) add({ id: 'il-lineart', layer: 'illust', certainty: lineFrac > 0.015 ? 'high' : 'estimate', score: Math.min(1, lineFrac * 60),
+        result: `形の輪郭が暗い細い線（主線）でなぞられています（線の画素 ${(lineFrac * 100).toFixed(1)}%、画面の ${pct(lineSpread)} の区画に分布）。線画のあるイラストに近い画面です。`,
+        evidence: `両側（2〜3px 先）より 0.2 以上暗く、長さ 15px 以上の細長い線の画素の割合 ${(lineFrac * 100).toFixed(1)}%、線を含む区画 ${pct(lineSpread)}`,
+        shapes: [{ t: 'cells', mask: lineCells.map((v) => (v > 0.03 ? '1' : '0')).join(''), label: '主線' }] })
+      // 塗り方：主役の範囲で、平らな面・なだらかな変化（グラデーション）・くっきりした境目の割合
+      let flat = 0, soft = 0, hard = 0
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        if (!inBox(cell(x, y))) continue
+        const m = mag[y * w + x]
+        if (m < 0.025) flat++; else if (m < 0.25) soft++; else hard++
+      }
+      const tot = flat + soft + hard
+      if (tot > 500) {
+        const fF = flat / tot, fS = soft / tot
+        if (fF > 0.6 && fS < 0.2) add({ id: 'il-shading', layer: 'illust', certainty: fF > 0.75 && fS < 0.12 ? 'high' : 'estimate', score: fF,
+          result: `主役の範囲は平らに塗られた面が多く（${pct(fF)}）、なだらかな色の変化は少なめ（${pct(fS)}）です。くっきりした境目で明暗を塗り分ける「アニメ塗り（セル塗り）」に近い塗り方です。`,
+          evidence: `主役の範囲の画素：平ら ${pct(fF)}・なだらか ${pct(fS)}・くっきりした境目 ${pct(hard / tot)}`, shapes: [subjRect] })
+        else if (fS > 0.4) add({ id: 'il-shading', layer: 'illust', certainty: fS > 0.55 ? 'high' : 'estimate', score: fS,
+          result: `主役の範囲は、なだらかな色・明るさの変化（グラデーション）が多い（${pct(fS)}）塗り方です。厚塗り・ブラシ塗りなど、面の丸みや空気感を出す塗りに近い画面です。`,
+          evidence: `主役の範囲の画素：平ら ${pct(fF)}・なだらか ${pct(fS)}・くっきりした境目 ${pct(hard / tot)}`, shapes: [subjRect] })
       }
     }
     unknown.push({ id: 'pose', why: 'ポーズ（体の向き・手足の形・表情）は人物を認識していないため自動判定していません。カードの確認ポイントを見ながら目で確認してください。' })
@@ -916,7 +978,14 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
     add({ id: 'mood-overall', layer: 'mood', certainty: 'estimate', score: 0.5,
       result: `明るさ（${base.key}）・色温度・彩度・構図の特徴から、「${uniq.join('・')}」といった雰囲気が感じられやすい画面です。印象は見る人によって異なります。`,
       evidence: `平均輝度 ${base.meanLuma.toFixed(2)}・暖色 ${pct(base.warmRatio)}・寒色 ${pct(base.coolRatio)}・彩度 ${base.satMean.toFixed(2)}・配色 ${base.harmony}`, shapes: [] })
-    unknown.push({ id: 'world', why: '撮影したワールドや時間設定は、画像からは特定できません。' })
+    if (!illust) unknown.push({ id: 'world', why: '撮影したワールドや時間設定は、画像からは特定できません。' })
+  }
+
+  if (illust) for (const f of F) {
+    const t = ILLUST_READING[f.id]
+    if (!t) continue
+    f.result = t
+    if (f.certainty === 'high' && !(f.id === 'fx-fisheye')) f.certainty = 'estimate'
   }
 
   let tdk = 0, tlt = 0
@@ -930,6 +999,21 @@ export function decompose(data: ImageData, layers?: LayerId[]): Decomposition {
       blurRatio: blurRatio === null ? null : r2(blurRatio), vp: vp ? { x: r3(vp.x), y: r3(vp.y) } : null, aspect: r3(aspect), clutter: r2(base.borderClutter),
     },
   }
+}
+
+/** イラストのときの読み替え：レンズ・カメラ由来の所見を「そう見える描き方」として説明する */
+const ILLUST_READING: Record<string, string> = {
+  'cam-wide': '線が1点に強く集まる遠近の描き方で、広角レンズで撮ったような迫力のあるパースに近い画面です。',
+  'cam-tele': '遠近（線の集まり）が弱く背景がぼかして描かれており、望遠レンズで撮ったような圧縮感のある描き方に近い画面です。',
+  'depth-bokeh': '主役がくっきり、背景がぼかして描かれています。写真のボケ（浅い被写界深度）を取り入れた描写に近い画面です。',
+  'depth-deep': '手前から奥まで同じくらいくっきり描かれており、写真のパンフォーカスのように全体を見せる描き方です。',
+  'fx-vignette': '画面の周辺が暗く描かれて（または加工されて）おり、周辺減光のように中央へ視線を集める処理に近い画面です。',
+  'fx-fisheye': '画面が円形に描かれており、円周魚眼のような見せ方を取り入れた可能性があります。',
+  'fx-ca': '輪郭に赤・青などの色ずれがあり、色収差を模した色ずれの加工・描写の可能性があります。',
+  'fx-motion': '一方向に流れるような筆致・ぼかしがあり、写真のぶれ（モーションブラー）を取り入れた動きの表現の可能性があります。',
+  'fx-softfocus': '全体の輪郭が柔らかくにじんでおり、ソフトフォーカスのような柔らかい描写・加工の可能性があります。',
+  'fx-flare': '強い光の周りに光の輪や筋が描かれており、レンズフレアを取り入れた光の演出の可能性があります。',
+  'fx-tiltshift': '画面の上下がぼかされ、中央の帯だけがくっきりしています。ティルトシフト（ミニチュア風）の描写の可能性があります。',
 }
 
 export const angleOf = (d: Decomposition): 'low' | 'high' | 'eye' | null =>

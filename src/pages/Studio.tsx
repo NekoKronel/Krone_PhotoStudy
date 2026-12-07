@@ -47,7 +47,7 @@ export default function Studio() {
   const run = async () => {
     if (!input || !setup.layers.length) return
     setBusy(true); setErr('')
-    try { const r = await runDecompose(input.src, setup.layers); setRes({ ...r, layers: setup.layers }) } catch (e) { setErr((e as Error).message) }
+    try { const r = await runDecompose(input.src, setup.layers, setup.kind); setRes({ ...r, layers: setup.layers }) } catch (e) { setErr((e as Error).message) }
     setBusy(false)
   }
   const save = async () => {

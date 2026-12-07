@@ -36,15 +36,18 @@ export const certaintyMeta = {
 } as const
 
 /** 画像だけでは確定できない情報（追加仕様 7）。分析結果の「判断困難」欄に常に表示する */
-export const unknownItems: { id: string; label: string; note: string }[] = [
-  { id: 'camera-device', label: '実際に使用したカメラ', note: 'VRChatの標準カメラか、ギミックのカメラか、外部ツールかは画像からは分かりません。' },
-  { id: 'focal', label: '正確な焦点距離（画角の数値）', note: '広角・望遠「らしさ」は推定できますが、正確な値は分かりません。' },
-  { id: 'shutter', label: '正確なシャッタースピード', note: 'VRChatの撮影では現実のシャッターの仕組みと異なる場合があり、画像からは分かりません。' },
+/** only：その画像の種類のときだけ表示する（省略時はどちらでも表示） */
+export const unknownItems: { id: string; label: string; note: string; only?: 'photo' | 'illust' }[] = [
+  { id: 'camera-device', label: '実際に使用したカメラ', note: 'VRChatの標準カメラか、ギミックのカメラか、外部ツールかは画像からは分かりません。', only: 'photo' },
+  { id: 'focal', label: '正確な焦点距離（画角の数値）', note: '広角・望遠「らしさ」は推定できますが、正確な値は分かりません。', only: 'photo' },
+  { id: 'shutter', label: '正確なシャッタースピード', note: 'VRChatの撮影では現実のシャッターの仕組みと異なる場合があり、画像からは分かりません。', only: 'photo' },
   { id: 'gimmick-name', label: '実際のギミック名・商品名', note: '表現の特徴から「どの種類のギミックで作れるか」は案内できますが、使われた商品は特定できません。' },
-  { id: 'world-name', label: '撮影したワールド', note: '画像からワールドを特定することはしていません。' },
-  { id: 'light-setting', label: '撮影時の正確な照明設定', note: 'ワールドのライト・アバターのシェーダー・露出の設定は、画像からは確定できません。' },
+  { id: 'world-name', label: '撮影したワールド', note: '画像からワールドを特定することはしていません。', only: 'photo' },
+  { id: 'light-setting', label: '撮影時の正確な照明設定', note: 'ワールドのライト・アバターのシェーダー・露出の設定は、画像からは確定できません。', only: 'photo' },
   { id: 'pose', label: 'ポーズ・表情・視線の向き', note: '人物を認識していないため自動では判定しません。「ポーズの確認ポイント」を見ながら目で確認してください。' },
-  { id: 'editing', label: '撮影後に編集したかどうか', note: '色調・ぼかし・合成が撮影時のものか編集によるものかは区別できない場合があります。' },
+  { id: 'illust-tool', label: '使った画材・ソフト・ブラシ', note: '塗りの傾向は推定できますが、どの画材・ソフト・ブラシで描いたかは画像からは分かりません。', only: 'illust' },
+  { id: 'illust-process', label: '描いた手順', note: '下描き・線画・塗りの順番や、加工（ぼかし・色ずれなど）を描画中に行ったか後から加えたかは区別できません。', only: 'illust' },
+  { id: 'editing', label: '撮影後に編集したかどうか', note: '色調・ぼかし・合成が撮影時のものか編集によるものかは区別できない場合があります。', only: 'photo' },
 ]
 
 /** ポーズは自動判定しないため、目で確認するポイントを示す */

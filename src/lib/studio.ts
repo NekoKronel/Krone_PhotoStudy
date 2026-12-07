@@ -2,7 +2,7 @@
 import { getState, logEvent, uid, update, type PhotoAnalysisRecord } from './store'
 import { putImage } from './imageStore'
 import { gcImages } from './plans'
-import { decompose, type Decomposition } from './decompose'
+import { decompose, type Decomposition, type ImageKind } from './decompose'
 import { loadImageData } from './analyze'
 import { relatedIds } from './recipeGen'
 import type { LayerId } from '../data/studio-types'
@@ -11,10 +11,10 @@ export const ALL_LAYERS: LayerId[] = ['comp', 'color', 'light', 'camera', 'depth
 export const BASIC_LAYERS: LayerId[] = ['comp', 'color', 'light', 'mood']
 
 /** 画像（dataURL / idb: / URL）を分析する。描画を止めないよう、次のフレームで実行する */
-export function runDecompose(src: string, layers: LayerId[]): Promise<{ result: Decomposition; pixels: ImageData }> {
+export function runDecompose(src: string, layers: LayerId[], kind: ImageKind = 'photo'): Promise<{ result: Decomposition; pixels: ImageData }> {
   return new Promise((res, rej) => {
     setTimeout(async () => {
-      try { const pixels = await loadImageData(src, 480); res({ result: decompose(pixels, layers), pixels }) } catch (e) { rej(e) }
+      try { const pixels = await loadImageData(src, 480); res({ result: decompose(pixels, layers, kind), pixels }) } catch (e) { rej(e) }
     }, 30)
   })
 }

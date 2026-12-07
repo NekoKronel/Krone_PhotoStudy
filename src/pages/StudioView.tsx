@@ -40,7 +40,7 @@ export default function StudioView() {
         <div className="btn-row">
           <button type="button" className="btn" disabled={busy || !src || !s.layers.length} onClick={async () => {
             setBusy(true); setErr('')
-            try { const r = await runDecompose(src!, s.layers); reanalyze(rec.id, r.result, s.layers); updateAnalysis(rec.id, { kind: s.kind, source: s.source }); setSetup(null) } catch (e) { setErr((e as Error).message) }
+            try { const r = await runDecompose(src!, s.layers, s.kind); reanalyze(rec.id, r.result, s.layers); updateAnalysis(rec.id, { kind: s.kind, source: s.source }); setSetup(null) } catch (e) { setErr((e as Error).message) }
             setBusy(false)
           }}>{busy ? '分析しています…' : '分析し直す'}</button>
         </div>

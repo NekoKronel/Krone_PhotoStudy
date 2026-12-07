@@ -150,14 +150,14 @@ export function Workspace(p: WorkspaceProps) {
               <h3><span className="cert cert-unknown">判断困難</span> 画像だけでは判断できない情報</h3>
               <ul className="small">
                 {d.unknown.map((u) => <li key={u.id}>{u.why}</li>)}
-                {unknownItems.filter((u) => !['pose', 'light-setting', 'world-name'].includes(u.id) || !d.unknown.length).map((u) => <li key={u.id}><strong>{u.label}：</strong>{u.note}</li>)}
+                {unknownItems.filter((u) => (!u.only || u.only === p.kind) && (!['pose', 'light-setting', 'world-name'].includes(u.id) || !d.unknown.length)).map((u) => <li key={u.id}><strong>{u.label}：</strong>{u.note}</li>)}
               </ul>
             </section>
           </div>
         )}
         {tab === 'recipe' && <RecipePanel d={d} kind={p.kind} title={p.title} />}
         {tab === 'learn' && <LearnPanel d={d} findings={sorted.filter((f) => f.layer !== 'mood')} level={level} source={p.source} onSelect={(f) => select(f, false)} quizBest={p.quizBest} onQuizDone={p.onQuizDone} />}
-        {tab === 'compare' && <ComparePanel before={d} beforeSrc={p.src} beforePixels={p.pixels} layers={ORDER} map={vm.map} after={p.after} onSetAfter={p.onSetAfter} onClear={p.onClearAfter} onPose={p.onPose} />}
+        {tab === 'compare' && <ComparePanel before={d} beforeSrc={p.src} beforePixels={p.pixels} layers={ORDER} kind={p.kind} map={vm.map} after={p.after} onSetAfter={p.onSetAfter} onClear={p.onClearAfter} onPose={p.onPose} />}
       </div>
     </div>
   )

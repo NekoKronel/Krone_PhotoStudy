@@ -74,6 +74,7 @@ npm run smoke -- https://nekokronel.github.io/Krone_PhotoStudy/   # 公開サイ
   - ギミックは**検索リンク方式**（種類ごとの解説＋BOOTH検索リンク。実在の商品名は載せない。利用者と合意）。仕様書の「関連商品ID」は保存データの `gimmickIds`（ギミック種別ID）に相当
   - 分析結果は `AppState.analyses`（`PhotoAnalysisRecord`）に、画像とは分離して保存。画像は IndexedDB、削除は `plans.ts` の `gcImages`（参照カウント）
   - ポーズ・顔・視線の向きは自動判定しない（判断困難として目視の確認ポイントを出す）
+  - 画像の種類（写真／イラスト）で分析そのものが変わる（`decompose(data, layers, kind)`）。イラストでは主線 `il-lineart`・塗り方 `il-shading` を判定し、レンズ由来の所見は `ILLUST_READING` で「描き方」の文に読み替えて確度を推定までにし、線の曲がりからの魚眼は判定しない。判断困難の固定項目は `unknownItems` の `only` で出し分ける。再現写真（Before/After）は元画像と同じ種類で分析する
 
 ## 既知の制約・注意点
 

@@ -12,7 +12,9 @@ import { Viewer } from './Viewer'
 export interface AfterState { src: string; result: Decomposition; pose?: boolean | null }
 
 /** 再現チャレンジと Before / After 比較（追加仕様 5-2・8-3） */
-export function ComparePanel({ before, beforeSrc, beforePixels, layers, map, after, onSetAfter, onClear, onPose }: {
+export function ComparePanel({ before, beforeSrc, beforePixels, layers, kind, map, after, onSetAfter, onClear, onPose }: {
+  /** 元の画像の種類。再現写真も同じ基準で分析して比べる */
+  kind: 'photo' | 'illust'
   before: Decomposition; beforeSrc: string; beforePixels: ImageData | null; layers: LayerId[]; map: MapView
   after?: AfterState; onSetAfter: (dataUrl: string, result: Decomposition) => Promise<void> | void; onClear: () => void; onPose: (v: boolean | null) => void
 }) {
@@ -31,7 +33,7 @@ export function ComparePanel({ before, beforeSrc, beforePixels, layers, map, aft
 
   const pick = async (f: File) => {
     setBusy(true); setErr('')
-    try { const dataUrl = await resizeFile(f); const { result } = await runDecompose(dataUrl, layers); await onSetAfter(dataUrl, result) } catch (e) { setErr((e as Error).message) }
+    try { const dataUrl = await resizeFile(f); const { result } = await runDecompose(dataUrl, layers, kind); await onSetAfter(dataUrl, result) } catch (e) { setErr((e as Error).message) }
     setBusy(false)
   }
 
