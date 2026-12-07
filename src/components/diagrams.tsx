@@ -79,6 +79,145 @@ const portraitScene = (eyeX: number, facing: -1 | 1, key: string) => (
 )
 
 const vPose = (p: Partial<Pose>): Pose => ({ ...neutralPose, ...p })
+
+/** 視線の流れを示す矢印 */
+const FlowArrow = ({ x1, y1, x2, y2, color = '#ff5a5a' }: { x1: number; y1: number; x2: number; y2: number; color?: string }) => {
+  const id = 'fa' + useId().replace(/:/g, '')
+  return (
+    <g>
+      <defs><marker id={id} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill={color} /></marker></defs>
+      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={2.2} strokeDasharray="6 3" markerEnd={`url(#${id})`} />
+    </g>
+  )
+}
+/** 比較図の「よくある失敗」の注記（赤い札） */
+const Note = ({ x, y, children, anchor = 'middle' }: { x: number; y: number; children: ReactNode; anchor?: 'start' | 'middle' | 'end' }) => (
+  <text x={x} y={y} fontSize={10} fill="#b3261e" textAnchor={anchor} fontWeight={700} style={{ paintOrder: 'stroke' }} stroke="rgba(255,255,255,.85)" strokeWidth={3}>{children}</text>
+)
+
+// ---- 構図の比較用シーン（◯ 使ったとき／△ よくある失敗） ----
+const centerScene = (cluttered: boolean) => (
+  <Frame bg="#1d1f2a">
+    {!cluttered && <><circle cx={150} cy={95} r={80} fill="#2b2f45" /><circle cx={150} cy={95} r={55} fill="#363b58" /></>}
+    {cluttered && [[30, 40, '#c96'], [250, 30, '#6ac'], [60, 120, '#a6c'], [230, 110, '#cc6'], [270, 160, '#6c9'], [20, 170, '#c66'], [200, 60, '#9cf'], [95, 60, '#fc9']].map(([x, y, c], i) => <rect key={i} x={x as number} y={y as number} width={26} height={22} rx={3} fill={c as string} transform={`rotate(${i * 23 - 40} ${(x as number) + 13} ${(y as number) + 11})`} />)}
+    <Avatar x={150} y={240} h={210} />
+    {cluttered ? <Note x={150} y={16}>周りが散らかって主役が埋もれる</Note> : <DarkLabel x={150} y={16} size={10}>周りが整理され、主役だけが残る</DarkLabel>}
+  </Frame>
+)
+const lyingScene = (diag: boolean) => (
+  <Frame bg="#b9d3a0">
+    {diag && <line x1={0} y1={200} x2={300} y2={0} stroke="#ff5a5a" strokeWidth={1.5} strokeDasharray="5 4" />}
+    <g transform={diag ? 'rotate(-56 150 100)' : 'rotate(-90 150 100)'}><PoseFigure pose={vPose({ lUpper: -150, lLower: -170, rUpper: 30, rLower: 20 })} x={150} y={110} h={diag ? 150 : 120} /></g>
+    {diag ? <Label x={232} y={185} size={10}>斜めの軸＝動き・奥行き</Label> : <Note x={150} y={20}>水平に置くと静かで動きが出にくい</Note>}
+  </Frame>
+)
+const groupScene = (tri: boolean) => {
+  const sit = vPose({ lThigh: -80, lShin: 5, rThigh: 80, rShin: -5, lUpper: -20, rUpper: 20 })
+  return (
+    <Frame bg="#e8dfd2">
+      <Ground y={170} color="#c7b8a3" />
+      {tri ? <>
+        <Avatar x={150} y={185} h={150} />
+        <PoseFigure pose={sit} x={75} y={150} h={110} cloth="#a86a5a" />
+        <PoseFigure pose={sit} x={225} y={150} h={110} cloth="#5a8a6a" />
+        <polygon points="150,50 75,107 225,107" fill="none" stroke="#ff5a5a" strokeWidth={2} strokeDasharray="5 4" />
+      </> : <>
+        <Avatar x={70} y={185} h={130} cloth="#a86a5a" />
+        <Avatar x={150} y={185} h={130} />
+        <Avatar x={230} y={185} h={130} cloth="#5a8a6a" />
+        <line x1={50} y1={68} x2={250} y2={68} stroke="#ff5a5a" strokeWidth={2} strokeDasharray="5 4" />
+        <Note x={150} y={18}>顔が横一列：単調で、誰が中心か分からない</Note>
+      </>}
+    </Frame>
+  )
+}
+const spiralPaths = () => {
+  const phi = 1.618
+  let x = 0, y = 0, w = 300, h = 300 / phi
+  const arcs: string[] = []
+  for (let i = 0; i < 7; i++) {
+    const s = Math.min(w, h), d = i % 4
+    if (d === 0) { arcs.push(`M${x},${y + s} A${s},${s} 0 0 1 ${x + s},${y}`); x += s; w -= s }
+    else if (d === 1) { arcs.push(`M${x},${y} A${s},${s} 0 0 1 ${x + s},${y + s}`); y += s; h -= s }
+    else if (d === 2) { arcs.push(`M${x + w},${y} A${s},${s} 0 0 1 ${x + w - s},${y + s}`); w -= s }
+    else { arcs.push(`M${x + s},${y + h} A${s},${s} 0 0 1 ${x},${y + h - s}`); h -= s }
+  }
+  return arcs.join(' ')
+}
+const spiralScene = (good: boolean) => (
+  <Frame ratio={[300, 185]} bg="#2a3550">
+    <defs><linearGradient id={good ? 'gsk1' : 'gsk2'} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#40507a" /><stop offset="1" stopColor="#d79a7a" /></linearGradient></defs>
+    <rect width={300} height={185} fill={`url(#${good ? 'gsk1' : 'gsk2'})`} />
+    {good ? <Avatar x={224} y={250} h={150} facing={-1} /> : <Avatar x={40} y={250} h={150} facing={1} />}
+    <path d={spiralPaths()} fill="none" stroke="#ffd36a" strokeWidth={2} />
+    {good ? <DarkLabel x={110} y={170} size={10}>渦をたどると目に行き着く</DarkLabel> : <Note x={170} y={175}>渦の外側に主役：視線が渦の中心で迷う</Note>}
+  </Frame>
+)
+const corridorScene = (exact: boolean) => (
+  <Frame bg="#d9d2c5">
+    <g transform={exact ? undefined : 'rotate(3 150 100)'}>
+      <polygon points="-20,-10 320,-10 190,90 110,90" fill="#bfb6a6" />
+      <polygon points="110,140 190,140 320,210 -20,210" fill="#a59c8c" />
+      {[0, 1, 2, 3].map((i) => {
+        const t = i / 4, x = 10 + t * 95, w = 26 - t * 18
+        return <g key={i}><rect x={x} y={10 + t * 75} width={w} height={180 - t * 140} fill="#efe9dd" /><rect x={300 - x - w} y={10 + t * 75} width={w} height={180 - t * 140} fill="#efe9dd" /></g>
+      })}
+      <rect x={110} y={90} width={80} height={50} fill="#fff4d8" />
+    </g>
+    <Avatar x={exact ? 150 : 172} y={152} h={70} />
+    <line x1={150} y1={0} x2={150} y2={200} stroke="#ff5a5a" strokeDasharray="4 3" />
+    {!exact && <Note x={150} y={192}>少しのズレ・傾きが「失敗」に見える</Note>}
+  </Frame>
+)
+const railScene = (onLine: boolean) => (
+  <Frame>
+    <Sky top="#f3b07a" bottom="#ffe0b0" />
+    <rect x={0} y={95} width={300} height={105} fill="#7a6a5a" />
+    <polygon points="40,200 260,200 156,95 144,95" fill="#9a8a78" />
+    <line x1={40} y1={200} x2={150} y2={95} stroke="#ccc" strokeWidth={3} /><line x1={260} y1={200} x2={150} y2={95} stroke="#ccc" strokeWidth={3} />
+    {onLine ? <Avatar x={150} y={124} h={48} silhouette /> : <Avatar x={262} y={150} h={60} silhouette />}
+    <FlowArrow x1={70} y1={185} x2={132} y2={118} /><FlowArrow x1={230} y1={185} x2={168} y2={118} />
+    {onLine ? <Label x={238} y={84} size={10}>線の先に主役</Label> : <Note x={150} y={80}>線の先に何もなく、主役は線の外</Note>}
+  </Frame>
+)
+const archScene = (inside: boolean) => (
+  <Frame bg="#1a1715">
+    <Sky top="#8cc1e3" bottom="#e9f2d6" />
+    <Ground y={150} color="#90b070" />
+    <Avatar x={inside ? 160 : 236} y={170} h={90} facing={-1} />
+    <path d="M0,0 H300 V200 H0 Z M70,200 V80 A80,80 0 0 1 230,80 V200 Z" fill="#2a2420" fillRule="evenodd" />
+    {inside ? <DarkLabel x={150} y={20} size={10}>額縁の内側に主役</DarkLabel> : <Note x={150} y={20}>主役が額縁の柱に隠れて窮屈</Note>}
+  </Frame>
+)
+const layerScene = (layered: boolean) => (
+  <Frame>
+    {layered ? <>
+      <Sky top="#9cc0e0" bottom="#e8eef2" />
+      <polygon points="0,120 60,70 120,110 180,60 240,100 300,75 300,140 0,140" fill="#b7c6d6" />
+      <rect x={0} y={135} width={300} height={65} fill="#93ad7e" />
+      <Avatar x={170} y={185} h={110} facing={-1} />
+      <defs><filter id="fgblur2"><feGaussianBlur stdDeviation="4" /></filter></defs>
+      <g filter="url(#fgblur2)">{[[20, 170], [50, 190], [5, 140], [70, 160]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={22} fill={['#e87aa0', '#f3a6bf', '#d9668e', '#f6c0d0'][i]} />)}</g>
+      <Label x={150} y={20} size={10}>手前・主役・奥の3層で奥行き</Label>
+    </> : <>
+      <rect width={300} height={200} fill="#c9c2b6" />
+      <rect x={0} y={170} width={300} height={30} fill="#b3ab9e" />
+      <Avatar x={170} y={185} h={110} facing={-1} />
+      <Note x={150} y={20}>壁を背に1層だけ：平面的で場所が伝わらない</Note>
+    </>}
+  </Frame>
+)
+const balanceScene = (balanced: boolean) => (
+  <Frame bg="#1b2238">
+    <circle cx={balanced ? 250 : 125} cy={45} r={9} fill="#fff6c8" />
+    <circle cx={balanced ? 250 : 125} cy={45} r={18} fill="#fff6c8" opacity={0.15} />
+    <rect x={0} y={160} width={300} height={40} fill="#121729" />
+    <Avatar x={80} y={250} h={230} facing={1} cloth="#6b7fc0" />
+    <polygon points="150,190 140,200 160,200" fill="#ff5a5a" />
+    <line x1={50} y1={balanced ? 188 : 198} x2={250} y2={balanced ? 188 : 178} stroke="#ff5a5a" strokeWidth={2} />
+    {balanced ? <DarkLabel x={225} y={150} size={10}>左右の重さが釣り合う</DarkLabel> : <Note x={215} y={120}>重さが左に集まり、右が空っぽ</Note>}
+  </Frame>
+)
 const poseGood = vPose({ torso: 6, head: -10, shoulderTilt: -8, hipTilt: 10, lUpper: -35, lLower: -150, rUpper: 25, rLower: 50, lThigh: -2, lShin: 2, rThigh: 18, rShin: 4 })
 const poseStiff = vPose({ lUpper: -3, lLower: -2, rUpper: 3, rLower: 2, lThigh: -3, lShin: -2, rThigh: 3, rShin: 2 })
 
@@ -184,7 +323,6 @@ const diagrams: Record<string, () => ReactNode> = {
   ),
   diagonal: () => (
     <Frame bg="#b9d3a0">
-      {Array.from({ length: 30 }).map((_, i) => <circle key={i} cx={(i * 47) % 300} cy={(i * 71) % 200} r={4} fill={['#f6c', '#fff', '#fc6'][i % 3]} />)}
       <line x1={0} y1={200} x2={300} y2={0} stroke="#ff5a5a" strokeWidth={1.5} strokeDasharray="5 4" />
       <g transform="rotate(-56 150 100)"><PoseFigure pose={vPose({ lUpper: -150, lLower: -170, rUpper: 30, rLower: 20 })} x={150} y={110} h={150} /></g>
     </Frame>
@@ -241,10 +379,11 @@ const diagrams: Record<string, () => ReactNode> = {
       <Sky top="#f3b07a" bottom="#ffe0b0" />
       <rect x={0} y={95} width={300} height={105} fill="#7a6a5a" />
       <polygon points="40,200 260,200 156,95 144,95" fill="#9a8a78" />
-      {[0, 1, 2, 3, 4, 5].map((i) => { const y = 200 - i * 18 - i * i * 1.2; const s = 1 - i * 0.15; return <rect key={i} x={150 - 100 * s} y={y - 4 * s} width={200 * s} height={4 * s} fill="#5a4a3a" /> })}
+      {[0, 1, 2, 3, 4].map((i) => { const y = 200 - i * 18 - i * i * 1.2; const s = 1 - i * 0.15; return <rect key={i} x={150 - 100 * s} y={y - 4 * s} width={200 * s} height={4 * s} fill="#5a4a3a" /> })}
       <line x1={40} y1={200} x2={150} y2={95} stroke="#ccc" strokeWidth={3} /><line x1={260} y1={200} x2={150} y2={95} stroke="#ccc" strokeWidth={3} />
-      <Avatar x={150} y={122} h={45} silhouette />
-      <circle cx={150} cy={95} r={4} fill="#ff5a5a" /><Label x={150} y={88}>消失点</Label>
+      <Avatar x={150} y={124} h={48} silhouette />
+      <FlowArrow x1={70} y1={185} x2={132} y2={118} /><FlowArrow x1={230} y1={185} x2={168} y2={118} />
+      <Label x={238} y={84} size={10}>線の集まる先＝主役</Label>
     </Frame>
   ),
   'frame-in-frame': () => (
@@ -253,7 +392,7 @@ const diagrams: Record<string, () => ReactNode> = {
       <Ground y={150} color="#90b070" />
       <Avatar x={160} y={170} h={90} facing={-1} />
       <path d="M0,0 H300 V200 H0 Z M70,200 V80 A80,80 0 0 1 230,80 V200 Z" fill="#2a2420" fillRule="evenodd" />
-      <Label x={150} y={20} color="#fff">手前のアーチ＝額縁</Label>
+      <DarkLabel x={8} y={190} size={10} anchor="start">額縁（アーチ）</DarkLabel>
     </Frame>
   ),
   'negative-space': () => (
@@ -292,6 +431,25 @@ const diagrams: Record<string, () => ReactNode> = {
       <DarkLabel x={250} y={74} size={9}>小さいが明るい月</DarkLabel>
     </Frame>
   ),
+
+  'center-good': () => centerScene(false),
+  'center-bad': () => centerScene(true),
+  'diagonal-good': () => lyingScene(true),
+  'diagonal-bad': () => lyingScene(false),
+  'triangle-good': () => groupScene(true),
+  'triangle-bad': () => groupScene(false),
+  'golden-good': () => spiralScene(true),
+  'golden-bad': () => spiralScene(false),
+  'symmetry-good': () => corridorScene(true),
+  'symmetry-bad': () => corridorScene(false),
+  'leading-good': () => railScene(true),
+  'leading-bad': () => railScene(false),
+  'frame-good': () => archScene(true),
+  'frame-bad': () => archScene(false),
+  'layers-good': () => layerScene(true),
+  'layers-bad': () => layerScene(false),
+  'weight-good': () => balanceScene(true),
+  'weight-bad': () => balanceScene(false),
 
   // ---------- イラスト構図 ----------
   thumbnail: () => (
