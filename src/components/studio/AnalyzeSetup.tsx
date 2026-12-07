@@ -16,7 +16,12 @@ export function AnalyzeSetup({ value, onChange }: { value: SetupValue; onChange:
           <button type="button" className={value.kind === 'photo' ? 'active' : ''} onClick={() => set({ kind: 'photo' })}>写真</button>
           <button type="button" className={value.kind === 'illust' ? 'active' : ''} onClick={() => set({ kind: 'illust' })}>イラスト</button>
         </span>
-        <span className="small muted">{value.kind === 'illust' ? 'イラストの技法をVRChat撮影に応用する解説を優先して表示します。' : '写真特有の技術と、イラストと共通の理論を区別して表示します。'}</span>
+        <span className="small muted">
+          {value.kind === 'illust'
+            ? 'イラスト：各項目の詳しい解説の最初に「イラストの技法をVRChat撮影に応用する」を出します。ボケ・フレアなど本来は写真（レンズ）特有の現象は、イラストで「写真らしさ」を出す描写として説明します。'
+            : '写真：各項目の詳しい解説の最後に「イラストとの関係」を補足として出します。'}
+          {' '}どちらを選んでも、画像から検出する内容（分析結果の項目・数値）は同じで、変わるのは解説の見せ方だけです。
+        </span>
       </div>
       <div className="setup-row">
         <span className="field-label">画像の出どころ</span>

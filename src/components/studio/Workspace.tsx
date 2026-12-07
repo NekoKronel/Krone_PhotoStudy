@@ -132,6 +132,10 @@ export function Workspace(p: WorkspaceProps) {
               </span>
               <span className="cert-legend">{(['high', 'estimate'] as const).map((c) => <span key={c} className={`cert cert-${c}`} title={certaintyMeta[c].desc}>{certaintyMeta[c].label}</span>)}</span>
             </div>
+            <p className="small muted">{level === 'beginner'
+              ? '初心者向け：各項目を開いたとき、その特徴が「何か」「どう見えるか」をやさしい言葉で説明します。'
+              : '専門的：各項目を開いたとき、その特徴が「なぜそう見えるのか（仕組み）」と「使い方のコツ」を説明し、判断の根拠（画像から測った数値など）も表示します。'}
+              {' '}切り替わるのは解説の文章だけで、分析結果の項目は同じです。</p>
             <p className="small muted">「高い確度」は明るさ・色・比率など画像上で測れる特徴、「推定」は画像から可能性を判断した特徴です。撮影者の意図や実際の機材を断定するものではありません。</p>
             {cardLayers.filter((l) => present.has(l)).map((l) => (
               <section key={l} className="layer-sec">
