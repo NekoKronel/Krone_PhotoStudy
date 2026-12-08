@@ -63,7 +63,7 @@ export const techniques3: Technique[] = [
     relatedTerms: ['key-light', 'fill-light', 'rim-light', 'bounce-light', 'low-key', 'high-key'],
     relatedGames: ['g03'],
     quiz: [{ id: 'q-kfr-1', q: 'フィルライトを弱くすると写真はどうなる？', choices: ['明るく平面的になる', '影が濃くなりドラマチックになる', '色が鮮やかになる', '背景がボケる'], answer: 1, explain: 'フィルは影を和らげる光。弱めると影が濃くなり、コントラストの強いドラマチックな印象になります。' }],
-    referenceIds: ['strobist', 'cambridge'],
+    referenceIds: ['strobist', 'cambridge', 'nikon-learn'],
   },
   {
     id: 'hard-soft-light',
@@ -93,7 +93,7 @@ export const techniques3: Technique[] = [
     relatedTerms: ['hard-light', 'soft-light', 'bounce-light', 'reflected-light', 'terminator'],
     relatedGames: ['g03'],
     quiz: [{ id: 'q-hs-1', q: '光を柔らかくする方法として正しいのは？', choices: ['光源を小さくする', '光源を被写体から遠ざける', '光源を大きくする・反射させる', '光を強くする'], answer: 2, explain: '被写体から見た光源が大きいほど光は柔らかくなります。反射させると光が広がり大きな光源になります。' }],
-    referenceIds: ['strobist', 'cambridge', 'ctrlpaint'],
+    referenceIds: ['strobist', 'cambridge', 'ctrlpaint', 'nikon-learn'],
   },
   {
     id: 'value-structure',
