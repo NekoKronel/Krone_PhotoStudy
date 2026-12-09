@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
+    date: '2026-12-09', kind: '改善', title: '用語「交点（パワーポイント）」の説明を正確に',
+    items: [
+      '「視線が集まりやすい位置」と言い切っていた説明を、構図の目安として「強い位置」とされる点で、真ん中を避けるための目安である、という説明に改めました（技法ページ「三分割構図」の本文と同じ考え方です）',
+    ],
+    links: [{ to: '/glossary/power-point', label: '交点（パワーポイント）' }, { to: '/technique/rule-of-thirds', label: '三分割構図' }],
+  },
+  {
     date: '2026-12-08', kind: '追加', title: '参考資料にニコンのライティング・撮影テクニック解説を追加',
     items: [
       'ライティング：ニコン（米国）の「Learn & Explore」の撮影テクニック集（英語）。窓の光を使ったポートレートや、環境光と補助光の組み合わせなど、写真家によるライティングの解説が多く載っています',
