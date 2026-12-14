@@ -183,7 +183,7 @@ export const techniques3: Technique[] = [
     relatedTerms: ['hue', 'brightness', 'saturation', 'value'],
     relatedGames: ['g04'],
     quiz: [{ id: 'q-ca-1', q: '白黒にしても形を読みやすくするために、最も重要な色の属性は？', choices: ['色相', '明度', '彩度', '色温度'], answer: 1, explain: '白黒写真では明度だけが残ります。明度差がないと形が読みにくくなります。' }],
-    referenceIds: ['ctrlpaint', 'clip-tips', 'konica-color'],
+    referenceIds: ['ctrlpaint', 'clip-tips', 'konica-color', 'fujifilm-design'],
   },
   {
     id: 'color-harmony',
@@ -212,7 +212,7 @@ export const techniques3: Technique[] = [
     relatedTerms: ['complementary', 'analogous', 'color-harmony', 'hue', 'teal-orange'],
     relatedGames: ['g04', 'g10'],
     quiz: [{ id: 'q-ch-1', q: '補色の組み合わせとして正しいのは？', choices: ['青と紫', '青とオレンジ', '赤とピンク', '黄色と黄緑'], answer: 1, explain: '青とオレンジは色相環で正反対にある補色の関係です。' }],
-    referenceIds: ['ctrlpaint', 'clip-tips', 'tate-terms'],
+    referenceIds: ['ctrlpaint', 'clip-tips', 'tate-terms', 'fujifilm-design'],
   },
   {
     id: 'color-ratio',

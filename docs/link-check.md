@@ -1,6 +1,6 @@
 # 参考資料・外部リンクの確認結果
 
-- 確認日：2026-12-13（日本時間）／定期調査（毎日）
+- 確認日：2026-12-14（日本時間）／定期調査（毎日）
 - 判定：404・410・DNS失敗・別サイトへの恒久的な移転だけを「リンク切れ・移転」とする。401・403・405・429 や Cloudflare / Akamai などの応答は「自動では確認できない」（ブラウザでは開ける可能性が高い）
 - 検索リンク（BOOTH・Unsplash・Pexels）は代表的な検索語1つで確認
 
@@ -28,6 +28,7 @@
 | https://www.adobe.com/jp/creativecloud/photography/basics.html | 403 | 自動では確認できない |
 | https://theasc.com/ | 200 | 正常 |
 | https://www.konicaminolta.jp/instruments/knowledge/color/ | 200 | 正常 |
+| https://www.fujifilm.com/fb/ja/support/colorprint/howto/design | 200 | 正常 |
 | https://www.blackmagicdesign.com/jp/products/davinciresolve | 200 | 正常 |
 | https://www.cambridgeincolour.com/tutorials.htm | 403 | 自動では確認できない |
 | https://www.tate.org.uk/art/art-terms | 200 | 正常 |
@@ -43,8 +44,8 @@
 
 集計：34件中 正常 22件・リンク切れ・移転 0件・自動では確認できない 12件
 
-## 前回（2026-12-12）からの変化
+## 前回（2026-12-13）からの変化
 
-- 変化なし（リンク切れ・移転なし。自動では確認できない12件の顔ぶれも同じ）。Blender マニュアルは1回目が時間切れ、再試行で 200
-- 技法の説明（露出・ISO感度・シャッタースピード・絞り・ボケ・露出補正の用語）を見直した。修正なし
-- 出典元の候補：Adobe「ショットの種類とカメラアングル」（日本語）は www.adobe.com が自動では開けない（403）ため見送り。ほかの検索結果はソフト販売元・AIサービスのブログで対象外
+- リンク切れ・移転なし。自動では確認できない12件の顔ぶれも同じ
+- 技法の説明（三分割構図・黄金比・リーディングライン・ネガティブスペースの用語）を見直した。修正なし
+- 出典元を追加：富士フイルムビジネスイノベーション「デザインの小ワザ」（色彩教材。日本語のメーカー公式の配色解説）

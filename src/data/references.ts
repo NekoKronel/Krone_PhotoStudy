@@ -23,6 +23,7 @@ export const references: Reference[] = [
   { id: 'blender-camera', name: 'Blender マニュアル – カメラ（日本語）', url: 'https://docs.blender.org/manual/ja/latest/render/cameras.html', lang: 'ja', group: '3DCG教材', uses: ['3DCGのカメラ', '焦点距離とセンサーサイズ', '被写界深度', '透視投影と平行投影'] },
   // 色彩
   { id: 'konica-color', name: 'コニカミノルタ – 色色雑学', url: 'https://www.konicaminolta.jp/instruments/knowledge/color/', lang: 'ja', group: '色彩教材', uses: ['色の三属性', '色の見え方', '光と色', '色の数値化'] },
+  { id: 'fujifilm-design', name: '富士フイルムビジネスイノベーション – デザインの小ワザ', url: 'https://www.fujifilm.com/fb/ja/support/colorprint/howto/design', lang: 'ja', group: '色彩教材', uses: ['色の基礎知識', '統一感のある配色', '印象を連想させる配色'] },
   // イラスト
   { id: 'clip-tips', name: 'CLIP STUDIO TIPS', url: 'https://tips.clip-studio.com/ja-jp/', lang: 'ja', group: 'イラスト・コンセプトアート教材', uses: ['構図', 'シルエット', 'ポーズ', '色彩設計', '光と影', '背景美術'], important: true },
   { id: 'proko', name: 'Proko', url: 'https://www.proko.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['人体', 'ジェスチャー', 'シルエット', '光と影'], important: true },
