@@ -28,6 +28,7 @@ export const references: Reference[] = [
   { id: 'clip-tips', name: 'CLIP STUDIO TIPS', url: 'https://tips.clip-studio.com/ja-jp/', lang: 'ja', group: 'イラスト・コンセプトアート教材', uses: ['構図', 'シルエット', 'ポーズ', '色彩設計', '光と影', '背景美術'], important: true },
   { id: 'proko', name: 'Proko', url: 'https://www.proko.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['人体', 'ジェスチャー', 'シルエット', '光と影'], important: true },
   { id: 'line-of-action', name: 'Line of Action', url: 'https://line-of-action.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['ジェスチャードローイング', '人体のポーズ', '時間を区切った練習'] },
+  { id: 'posemaniacs', name: 'POSEMANIACS（ポーズマニアックス）', url: 'https://www.posemaniacs.com/ja', lang: 'ja', group: 'イラスト・コンセプトアート教材', uses: ['人体のポーズ資料（3D）', '重心とバランス', 'いろいろな角度から見た体', 'ポーズの観察'] },
   { id: 'gurney', name: 'Gurney Journey（James Gurney）', url: 'https://gurneyjourney.blogspot.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['色と光', '空気遠近法', '色温度', '配色の制限'] },
   { id: 'ctrlpaint', name: 'Ctrl+Paint', url: 'https://www.ctrlpaint.com/', lang: 'en', group: 'イラスト・コンセプトアート教材', uses: ['明暗', '色彩', '形状', 'デジタルペイント'] },
   { id: 'krita-docs', name: 'Krita マニュアル（日本語）', url: 'https://docs.krita.org/ja/', lang: 'ja', group: 'イラスト・コンセプトアート教材', uses: ['無料のペイントソフト', '色の基礎', '透視図法', 'デジタルペイント'] },
