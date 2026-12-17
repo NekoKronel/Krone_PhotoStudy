@@ -1,6 +1,6 @@
 # 参考資料・外部リンクの確認結果
 
-- 確認日：2026-12-16（日本時間）／定期調査（毎日）
+- 確認日：2026-12-17（日本時間）／定期調査（毎日）
 - 判定：404・410・DNS失敗・別サイトへの恒久的な移転だけを「リンク切れ・移転」とする。401・403・405・429 や Cloudflare / Akamai などの応答は「自動では確認できない」（ブラウザでは開ける可能性が高い）
 - 検索リンク（BOOTH・Unsplash・Pexels）は代表的な検索語1つで確認
 
@@ -16,6 +16,7 @@
 | https://docs.krita.org/ja/ | 200 | 正常 |
 | https://gurneyjourney.blogspot.com/ | 200 | 正常 |
 | https://line-of-action.com/ | 200 | 正常 |
+| https://www.posemaniacs.com/ja | 200 | 正常 |
 | https://helpx.adobe.com/jp/lightroom-cc/tutorials.html | 403 | 自動では確認できない |
 | https://helpx.adobe.com/jp/photoshop/tutorials.html | 403 | 自動では確認できない |
 | https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques | 200 | 正常 |
@@ -44,7 +45,9 @@
 
 集計：34件中 正常 22件・リンク切れ・移転 0件・自動では確認できない 12件
 
-## 前回（2026-12-15）からの変化
+## 前回（2026-12-16）からの変化
 
-- リンク切れ・移転なし。自動では確認できない12件の顔ぶれも同じ。Blender マニュアルは応答が遅く2回時間切れ、3回目で 200
-- 教材の修正：用語「アイレベル（水平線）」で「カメラを低くすると水平線は画面下に、高くすると上に」としていた説明を、水平線はカメラの高さにあり画面内の位置はカメラの上下の向きで決まる、という説明に修正（根拠：Autodesk 3ds Max ヘルプ「Using the Horizon to Match Perspective」）
+- リンク切れ・移転なし。自動では確認できない12件の顔ぶれも同じ
+- 技法の説明（カメラアングル、パースと透視図法の本文）を見直した。修正なし
+- 出典元を追加：POSEMANIACS（ポーズ・人体の3D資料。日本語ページあり）
+- 見送った候補：RawTherapee の公式マニュアル RawPedia（日本語版の充実度を確認できず）、darktable マニュアル（日本語版が見つからない）
