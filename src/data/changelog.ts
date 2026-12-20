@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
+    date: '2026-12-20', kind: '追加', title: '参考資料に画像編集ソフト Affinity の日本語ヘルプを追加',
+    items: [
+      '画像編集：Affinity ヘルプセンター（日本語）。カーブ調整（トーンカーブ）やレベル補正など、写真の明るさとコントラストを整える機能の公式な説明が日本語で読めます。技法ページ「基本補正（露出・WB・コントラスト・ハイライト・シャドウ）」「トーンカーブ」の参考資料に加えました',
+    ],
+    links: [{ to: '/references', label: '参考資料' }, { to: '/technique/basic-tone-adjust', label: '基本補正（露出・WB・コントラスト・ハイライト・シャドウ）' }, { to: '/technique/tone-curve', label: 'トーンカーブ' }],
+  },
+  {
     date: '2026-12-17', kind: '追加', title: '参考資料にポーズの3D資料サイト「POSEMANIACS」を追加',
     items: [
       'ポーズ・人体：POSEMANIACS（日本語あり）。人体のポーズを3Dモデルで、いろいろな角度から回して見られる資料サイトです。アバターのポーズを考えるときに、重心のかけ方や体のひねりを確かめるのに使えます。技法ページ「ラインオブアクションとジェスチャー」「重心と非対称のポーズ（コントラポスト）」の参考資料に加えました（講座の一部は有料です）',
