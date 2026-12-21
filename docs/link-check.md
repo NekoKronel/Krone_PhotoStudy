@@ -1,6 +1,6 @@
 # 参考資料・外部リンクの確認結果
 
-- 確認日：2026-12-20（日本時間）／定期調査（毎日）
+- 確認日：2026-12-21（日本時間）／定期調査（毎日）
 - 判定：404・410・DNS失敗・別サイトへの恒久的な移転だけを「リンク切れ・移転」とする。401・403・405・429 や Cloudflare / Akamai などの応答は「自動では確認できない」（ブラウザでは開ける可能性が高い）
 - 検索リンク（BOOTH・Unsplash・Pexels）は代表的な検索語1つで確認
 
@@ -32,6 +32,7 @@
 | https://www.konicaminolta.jp/instruments/knowledge/color/ | 200 | 正常 |
 | https://www.fujifilm.com/fb/ja/support/colorprint/howto/design | 200 | 正常 |
 | https://www.blackmagicdesign.com/jp/products/davinciresolve | 200 | 正常 |
+| https://www.blackmagicdesign.com/jp/products/davinciresolve/training | 200 | 正常 |
 | https://www.cambridgeincolour.com/tutorials.htm | 403 | 自動では確認できない |
 | https://www.tate.org.uk/art/art-terms | 200 | 正常 |
 | https://www.ctrlpaint.com/ | 200 | 正常 |
@@ -46,8 +47,8 @@
 
 集計：34件中 正常 22件・リンク切れ・移転 0件・自動では確認できない 12件
 
-## 前回（2026-12-18）からの変化
+## 前回（2026-12-20）からの変化
 
-- リンク切れ・移転なし。自動では確認できない12件の顔ぶれも同じ（12/19 の定期調査は途中で中断したため記録なし）
-- 技法の説明（ノイズ・コントラスト・ダイナミックレンジ・ヒストグラム・シャープネスの用語）を見直した。修正なし
-- 出典元を追加：Affinity ヘルプセンター（日本語。画像編集ソフトの公式ヘルプ）
+- リンク切れ・移転なし。自動では確認できない12件の顔ぶれも同じ（前回追加の Affinity ヘルプも 200）
+- 技法の説明（色相・明度・彩度・補色・類似色・ドミナント／アクセントカラー・色の面積比など色彩の用語）を見直した。修正なし
+- 出典元を追加：DaVinci Resolve トレーニング（Blackmagic Design 公式・日本語。無料のトレーニングブックと動画）

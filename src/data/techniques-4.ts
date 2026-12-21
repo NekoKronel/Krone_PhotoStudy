@@ -93,7 +93,7 @@ export const techniques4: Technique[] = [
     relatedTerms: ['cut', 'camera-work', 'establishing-shot', 'shot-size', 'vrc-stream', 'vrc-dolly'],
     relatedGames: ['g08'],
     quiz: [{ id: 'q-shot-1', q: 'ドリーイン（ゆっくり被写体に寄る）が一般的に表すものは？', choices: ['孤独や終わり', '感情の高まりや集中', '場所の紹介', '時間の経過'], answer: 1, explain: 'ゆっくり寄るカメラは、観客の意識を被写体に集中させ、感情の高まりを表現します。' }],
-    referenceIds: ['resolve', 'studiobinder-shots'],
+    referenceIds: ['resolve', 'studiobinder-shots', 'resolve-training'],
   },
 
   // ---------- VRChat ----------
@@ -304,7 +304,7 @@ export const techniques4: Technique[] = [
     relatedTerms: ['color-grading', 'color-correction', 'teal-orange', 'lut'],
     relatedGames: ['g10'],
     quiz: [{ id: 'q-cg-1', q: 'カラーグレーディングの前にすべきことは？', choices: ['シャープネスをかける', '基本補正（カラーコレクション）で正しい状態に整える', 'ビネットをかける', '解像度を下げる'], answer: 1, explain: '先に正しい状態に整えてから雰囲気づくりをすると、狙った色を作りやすくなります。' }],
-    referenceIds: ['resolve', 'lightroom', 'asc'],
+    referenceIds: ['resolve', 'lightroom', 'asc', 'resolve-training'],
   },
   {
     id: 'finishing',
