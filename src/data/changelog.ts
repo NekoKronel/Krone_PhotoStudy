@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
+    date: '2026-12-21', kind: '追加', title: '参考資料に DaVinci Resolve の公式トレーニングを追加',
+    items: [
+      '映像編集・色補正：Blackmagic Design の DaVinci Resolve トレーニングのページ（日本語）。無料のトレーニングブック（日本語のPDFあり）やトレーニング動画で、映像の編集と色補正（カラーグレーディング）の基本を学べます。技法ページ「カット割り・カメラワーク・映像の視線誘導」「カラーグレーディング」の参考資料に加えました',
+    ],
+    links: [{ to: '/references', label: '参考資料' }, { to: '/technique/shot-list', label: 'カット割り・カメラワーク・映像の視線誘導' }, { to: '/technique/color-grading', label: 'カラーグレーディング' }],
+  },
+  {
     date: '2026-12-20', kind: '追加', title: '参考資料に画像編集ソフト Affinity の日本語ヘルプを追加',
     items: [
       '画像編集：Affinity ヘルプセンター（日本語）。カーブ調整（トーンカーブ）やレベル補正など、写真の明るさとコントラストを整える機能の公式な説明が日本語で読めます。技法ページ「基本補正（露出・WB・コントラスト・ハイライト・シャドウ）」「トーンカーブ」の参考資料に加えました',

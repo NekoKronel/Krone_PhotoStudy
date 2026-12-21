@@ -37,6 +37,7 @@ export const references: Reference[] = [
   { id: 'lightroom', name: 'Adobe Lightroom チュートリアル', url: 'https://helpx.adobe.com/jp/lightroom-cc/tutorials.html', lang: 'ja', group: '画像編集教材', uses: ['露出', '色彩', 'トーン'] },
   { id: 'photoshop', name: 'Adobe Photoshop チュートリアル', url: 'https://helpx.adobe.com/jp/photoshop/tutorials.html', lang: 'ja', group: '画像編集教材', uses: ['レタッチ', '合成', 'マスク', 'レイヤー'] },
   { id: 'resolve', name: 'DaVinci Resolve', url: 'https://www.blackmagicdesign.com/jp/products/davinciresolve', lang: 'ja', group: '画像編集教材', uses: ['カラーグレーディング', '映像編集'] },
+  { id: 'resolve-training', name: 'DaVinci Resolve トレーニング（公式・日本語）', url: 'https://www.blackmagicdesign.com/jp/products/davinciresolve/training', lang: 'ja', group: '画像編集教材', uses: ['無料のトレーニングブック（日本語PDF）', 'カラー入門', '編集入門', 'トレーニング動画'] },
   { id: 'gimp-docs', name: 'GIMP ユーザーマニュアル（日本語）', url: 'https://docs.gimp.org/3.2/ja/', lang: 'ja', group: '画像編集教材', uses: ['無料の編集ソフト', 'レベル・トーンカーブ', '色の補正', 'レイヤー'] },
   { id: 'affinity-help', name: 'Affinity ヘルプセンター（日本語）', url: 'https://www.affinity.studio/ja_jp/help/', lang: 'ja', group: '画像編集教材', uses: ['画像編集ソフトの公式ヘルプ', 'カーブ調整（トーンカーブ）', 'レベル補正・階調の調整', 'レイヤーとマスク'] },
   // 作例
