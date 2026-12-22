@@ -15,6 +15,7 @@ export const references: Reference[] = [
   // ライティング
   { id: 'strobist', name: 'Strobist', url: 'https://strobist.blogspot.com/', lang: 'en', group: 'ライティング教材', uses: ['光源の配置', 'キーライト', 'フィルライト', '光の硬さ'], important: true },
   { id: 'nikon-learn', name: 'Nikon – Learn & Explore（Tips & Techniques）', url: 'https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques', lang: 'en', group: 'ライティング教材', uses: ['ポートレートのライティング', '窓の光', '環境光と補助光', '撮影テクニック全般'] },
+  { id: 'canon-flash', name: 'キヤノン – ストロボのトリセツ', url: 'https://personal.canon.jp/articles/tips/flashguide', lang: 'ja', group: 'ライティング教材', uses: ['ストロボの基本', '直当て・バウンス・ディフューズ', '人物のライティング', '多灯ライティング', 'ライティング用語集'] },
   // 映画・映像
   { id: 'studiobinder-shots', name: 'StudioBinder – Camera Shots（ショットの種類）', url: 'https://www.studiobinder.com/blog/ultimate-guide-to-camera-shots/', lang: 'en', group: '映画・映像教材', uses: ['ショットサイズ', '寄り・引き', 'カメラワーク', 'ショットリスト'] },
   { id: 'studiobinder-angles', name: 'StudioBinder – Camera Angles（カメラアングル）', url: 'https://www.studiobinder.com/blog/types-of-camera-shot-angles-in-film/', lang: 'en', group: '映画・映像教材', uses: ['アイレベル', 'ローアングル', 'ハイアングル', 'ダッチアングル'] },
