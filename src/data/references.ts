@@ -22,6 +22,7 @@ export const references: Reference[] = [
   { id: 'asc', name: 'American Cinematographer（ASC）', url: 'https://theasc.com/', lang: 'en', group: '映画・映像教材', uses: ['撮影監督の解説', '映画のライティング', '画作り', 'カラーグレーディング'] },
   // 3DCG
   { id: 'blender-camera', name: 'Blender マニュアル – カメラ（日本語）', url: 'https://docs.blender.org/manual/ja/latest/render/cameras.html', lang: 'ja', group: '3DCG教材', uses: ['3DCGのカメラ', '焦点距離とセンサーサイズ', '被写界深度', '透視投影と平行投影'] },
+  { id: 'unity-lighting', name: 'Unity マニュアル – ライティング（日本語）', url: 'https://docs.unity3d.com/ja/current/Manual/LightingOverview.html', lang: 'ja', group: '3DCG教材', uses: ['3DCGの光の仕組み', '直接光と間接光', '影', '環境光と自己発光', '反射'] },
   // 色彩
   { id: 'konica-color', name: 'コニカミノルタ – 色色雑学', url: 'https://www.konicaminolta.jp/instruments/knowledge/color/', lang: 'ja', group: '色彩教材', uses: ['色の三属性', '色の見え方', '光と色', '色の数値化'] },
   { id: 'fujifilm-design', name: '富士フイルムビジネスイノベーション – デザインの小ワザ', url: 'https://www.fujifilm.com/fb/ja/support/colorprint/howto/design', lang: 'ja', group: '色彩教材', uses: ['色の基礎知識', '統一感のある配色', '印象を連想させる配色'] },
