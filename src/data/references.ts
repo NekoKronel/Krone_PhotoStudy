@@ -20,6 +20,7 @@ export const references: Reference[] = [
   { id: 'studiobinder-shots', name: 'StudioBinder – Camera Shots（ショットの種類）', url: 'https://www.studiobinder.com/blog/ultimate-guide-to-camera-shots/', lang: 'en', group: '映画・映像教材', uses: ['ショットサイズ', '寄り・引き', 'カメラワーク', 'ショットリスト'] },
   { id: 'studiobinder-angles', name: 'StudioBinder – Camera Angles（カメラアングル）', url: 'https://www.studiobinder.com/blog/types-of-camera-shot-angles-in-film/', lang: 'en', group: '映画・映像教材', uses: ['アイレベル', 'ローアングル', 'ハイアングル', 'ダッチアングル'] },
   { id: 'asc', name: 'American Cinematographer（ASC）', url: 'https://theasc.com/', lang: 'en', group: '映画・映像教材', uses: ['撮影監督の解説', '映画のライティング', '画作り', 'カラーグレーディング'] },
+  { id: 'canon-movie', name: 'キヤノン – 動画撮影の技術解説', url: 'https://personal.canon.jp/articles/tips/movie-tech', lang: 'ja', group: '映画・映像教材', uses: ['シネマティックな映像とは', 'アスペクト比', '映像編集の基本', 'フィルムライクな表現'] },
   // 3DCG
   { id: 'blender-camera', name: 'Blender マニュアル – カメラ（日本語）', url: 'https://docs.blender.org/manual/ja/latest/render/cameras.html', lang: 'ja', group: '3DCG教材', uses: ['3DCGのカメラ', '焦点距離とセンサーサイズ', '被写界深度', '透視投影と平行投影'] },
   { id: 'unity-lighting', name: 'Unity マニュアル – ライティング（日本語）', url: 'https://docs.unity3d.com/ja/current/Manual/LightingOverview.html', lang: 'ja', group: '3DCG教材', uses: ['3DCGの光の仕組み', '直接光と間接光', '影', '環境光と自己発光', '反射'] },
