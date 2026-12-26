@@ -1,6 +1,6 @@
 # 参考資料・外部リンクの確認結果
 
-- 確認日：2026-12-25（日本時間）／定期調査（毎日）
+- 確認日：2026-12-26（日本時間）／定期調査（毎日）
 - 判定：404・410・DNS失敗・別サイトへの恒久的な移転だけを「リンク切れ・移転」とする。401・403・405・429 や Cloudflare / Akamai などの応答は「自動では確認できない」（ブラウザでは開ける可能性が高い）
 - 検索リンク（BOOTH・Unsplash・Pexels）は代表的な検索語1つで確認
 
@@ -24,6 +24,7 @@
 | https://www.nikonusa.com/learn-and-explore/c/tips-and-techniques | 200 | 正常 |
 | https://nij.nikon.com/learn/nikoncollege/ | 200 | 正常 |
 | https://personal.canon.jp/articles/tips | 200 | 正常 |
+| https://ocw.mit.edu/courses/res-10-001-making-science-and-engineering-pictures-a-practical-guide-to-presenting-your-work-spring-2026/ | 200 | 正常 |
 | https://personal.canon.jp/articles/tips/flashguide | 200 | 正常 |
 | https://personal.canon.jp/articles/tips/movie-tech | 200 | 正常 |
 | https://strobist.blogspot.com/ | 200 | 正常 |
@@ -50,8 +51,9 @@
 
 集計：34件中 正常 22件・リンク切れ・移転 0件・自動では確認できない 12件
 
-## 前回（2026-12-24）からの変化
+## 前回（2026-12-25）からの変化
 
-- 変化なし（リンク切れ・移転なし。自動では確認できない12件の顔ぶれも同じ。前回追加のキヤノン「動画撮影の技術解説」も 200）
-- 技法の説明（背景・パースとイラストの用語25件）を見直した。修正なし
-- 出典元の候補（色彩）：日本色彩研究所（jcri.jp）は PCCS の紹介ページ1件と製品案内の PDF だけで、学習用の資料としては範囲が狭いため見送り
+- リンク切れ・移転なし。自動では確認できない12件の顔ぶれも同じ
+- 技法の説明（ティルトシフト・色収差・レンズフレア・長時間露光・多重露光など特殊撮影・ギミックの用語14件）を見直した。修正なし
+- 出典元を追加：MIT OpenCourseWare「Making Science and Engineering Pictures」（写真撮影教材。教育機関の無料講座・英語）
+- 見送った候補：MIT「Introduction to Photography（4.341）」（シラバスだけで教材本文がない）

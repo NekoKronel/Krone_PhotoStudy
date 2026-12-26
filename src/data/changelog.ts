@@ -13,6 +13,13 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
+    date: '2026-12-26', kind: '追加', title: '参考資料に MIT の無料公開講座「写真の撮り方」を追加',
+    items: [
+      '写真撮影：MIT OpenCourseWare の「Making Science and Engineering Pictures」（英語）。科学写真家の Felice Frankel 氏が、カメラの基本、光（光源・反射させた光・影）、構図の要素（遠近・水平線・余白など）を無料の講義動画で教える大学の公開講座です。技法ページ「ネガティブスペース（余白）」「光の方向（順光・斜光・サイド光・逆光）」の参考資料に加えました',
+    ],
+    links: [{ to: '/references', label: '参考資料' }, { to: '/technique/negative-space', label: 'ネガティブスペース（余白）' }, { to: '/technique/light-direction', label: '光の方向（順光・斜光・サイド光・逆光）' }],
+  },
+  {
     date: '2026-12-24', kind: '追加', title: '参考資料にキヤノンの動画撮影の技術解説を追加',
     items: [
       '映画・映像：キヤノンの「動画撮影の技術解説」（日本語）。映像プロデューサーによる連載コラムで、「動画」と「映画」の違い（シネマティックとは何か）、画面の縦横比（アスペクト比）、映像編集の基本、フィルムのような質感などを扱っています。映画・映像の参考資料はこれまで英語だけでしたが、日本語で読める資料が加わりました。技法ページ「映画的な構図とライティング」「カット割り・カメラワーク・映像の視線誘導」の参考資料に加えました',

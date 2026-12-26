@@ -11,6 +11,7 @@ export const references: Reference[] = [
   { id: 'adobe-photo', name: 'Adobe – 写真撮影の基本', url: 'https://www.adobe.com/jp/creativecloud/photography/basics.html', lang: 'ja', group: '写真撮影教材', uses: ['初心者向け撮影技法', '構図', '背景ボケ'] },
   { id: 'nikon-college', name: 'ニコン カレッジ', url: 'https://nij.nikon.com/learn/nikoncollege/', lang: 'ja', group: '写真撮影教材', uses: ['ポートレート', '風景', '構図', '撮影技術'] },
   { id: 'canon-tips', name: 'キヤノン – 撮影テクニック特集', url: 'https://personal.canon.jp/articles/tips', lang: 'ja', group: '写真撮影教材', uses: ['光の向き', '自然光', 'ライティング', '被写体別の撮り方'] },
+  { id: 'mit-pictures', name: 'MIT OpenCourseWare – Making Science and Engineering Pictures（Felice Frankel）', url: 'https://ocw.mit.edu/courses/res-10-001-making-science-and-engineering-pictures-a-practical-guide-to-presenting-your-work-spring-2026/', lang: 'en', group: '写真撮影教材', uses: ['写真の基本（無料の講義動画）', '構図の要素', '光源・バウンス・影', 'カメラの基本'] },
   { id: 'sony-alpha', name: 'ソニー – もっとαを楽しむ（撮影テクニック）', url: 'https://www.sony.jp/ichigan/community/', lang: 'ja', group: '写真撮影教材', uses: ['露出', 'ピント', '夜景', '被写体別の撮り方'] },
   // ライティング
   { id: 'strobist', name: 'Strobist', url: 'https://strobist.blogspot.com/', lang: 'en', group: 'ライティング教材', uses: ['光源の配置', 'キーライト', 'フィルライト', '光の硬さ'], important: true },

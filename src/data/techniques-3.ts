@@ -33,7 +33,7 @@ export const techniques3: Technique[] = [
       { id: 'q-ld-1', q: '人物撮影で「見やすさと立体感」を両立しやすい光は？', choices: ['順光', '斜光（斜め前45°）', '真下からの光', '真上からの光'], answer: 1, explain: '斜光は顔の片側に程よい影を作り、立体感と見やすさを両立します。' },
       { id: 'q-ld-2', q: 'VRChatで光の方向を変える最も基本的な方法は？', choices: ['カメラ設定で光源を追加する', 'アバターの立ち位置と向きを変える', 'ISOを上げる', 'グリッドを表示する'], answer: 1, explain: '多くのワールドでは光源を追加できないため、自分が動いて光との関係を変えるのが基本です。' },
     ],
-    referenceIds: ['strobist', 'cambridge', 'nikon-college', 'canon-tips'],
+    referenceIds: ['strobist', 'cambridge', 'nikon-college', 'canon-tips', 'mit-pictures'],
   },
   {
     id: 'key-fill-rim',

@@ -418,7 +418,7 @@ export const techniques1: Technique[] = [
     relatedTerms: ['negative-space', 'looking-room'],
     relatedGames: ['g01'],
     quiz: [{ id: 'q-ns-1', q: 'キャラクターの背中側に大きな余白を取ると、どんな印象になりやすい？', choices: ['前向き・希望', '過去・不安・取り残された感覚', '特に変わらない', 'スピード感'], answer: 1, explain: '視線の先の余白は「未来」、背中側の余白は「過去」や不安を感じさせやすいとされます。' }],
-    referenceIds: ['adobe-photo', 'nikon-college'],
+    referenceIds: ['adobe-photo', 'nikon-college', 'mit-pictures'],
   },
   {
     id: 'fg-mg-bg',
