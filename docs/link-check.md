@@ -1,6 +1,6 @@
 # 参考資料・外部リンクの確認結果
 
-- 確認日：2026-12-30（日本時間）／定期調査（毎日）
+- 確認日：2026-12-31（日本時間）／定期調査（毎日）
 - 判定：404・410・DNS失敗・別サイトへの恒久的な移転だけを「リンク切れ・移転」とする。401・403・405・429 や Cloudflare / Akamai などの応答は「自動では確認できない」（ブラウザでは開ける可能性が高い）
 - 検索リンク（BOOTH・Unsplash・Pexels）は代表的な検索語1つで確認
 
@@ -33,7 +33,7 @@
 | https://wiki.vrchat.com/wiki/Camera/ja | 403 | 自動では確認できない |
 | https://www.adobe.com/jp/creativecloud/photography/basics.html | 403 | 自動では確認できない |
 | https://theasc.com/ | 200 | 正常 |
-| https://www.konicaminolta.jp/instruments/knowledge/color/ | 503 | 一時的なエラー（サーバー側。リンク切れではない。次回再確認） |
+| https://www.konicaminolta.jp/instruments/knowledge/color/ | 503 | 一時的なエラー（コニカミノルタの年末年始のWebサイトメンテナンス中。リンク切れではない。メンテナンス後に再確認） |
 | https://www.fujifilm.com/fb/ja/support/colorprint/howto/design | 200 | 正常 |
 | https://www.blackmagicdesign.com/jp/products/davinciresolve | 200 | 正常 |
 | https://www.blackmagicdesign.com/jp/products/davinciresolve/training | 200 | 正常 |
@@ -51,9 +51,8 @@
 
 集計：34件中 正常 22件・リンク切れ・移転 0件・自動では確認できない 12件
 
-## 前回（2026-12-29）からの変化
+## 前回（2026-12-30）からの変化
 
 - リンク切れ・移転なし。自動では確認できない12件の顔ぶれも同じ
-- コニカミノルタ「色色雑学」が 503（サーバーの一時的なエラー）。間をあけて3回確かめても 503 だったが、404 ではないのでリンクはそのまま。次回もう一度確かめる
-- 技法の説明（露出・ISO・シャッタースピード・絞り・焦点距離・被写界深度・ハイキー／ローキーなど写真の用語17件）を見直した。修正なし
-- 出典元の候補は今回は探していない（リンクの再確認を優先）
+- コニカミノルタ「色色雑学」の 503 は、年末年始の Web サイトメンテナンスによるもの（応答がメンテナンスのお知らせのページへ案内している）。リンクはそのままにし、メンテナンス後に再確認する
+- 技法の説明（ショットサイズ・ダッチアングル・カメラワーク・シネマスコープ比など映像の用語8件）を見直した。修正なし
